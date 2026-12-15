@@ -109,7 +109,7 @@ async function confirmRestore() {
       color="secondary"
       size="sm"
       onclick={handleBackup}
-      aria-label="Backup all proxy configurations and settings"
+      aria-label="Save backup of all proxy configurations and settings"
       data-testid="backup-btn"
     >
       {I18nService.getMessage('save')}
@@ -137,7 +137,7 @@ async function confirmRestore() {
       color="secondary"
       size="sm"
       onclick={triggerFileInput}
-      aria-label="Upload backup file to restore configurations"
+      aria-label="Load backup file to restore configurations"
       data-testid="restore-btn"
     >
       {I18nService.getMessage('loadAction')}

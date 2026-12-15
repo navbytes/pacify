@@ -149,7 +149,12 @@ function handleCancelDelete() {
           {I18nService.getMessage('routingRules') || 'Routing Rules'}
         </Text>
         <Text size="xs" color="muted" classes="tabular-nums">
-          {I18nService.getMessage('rulesConfigured', [String(rules.length), rules.length === 1 ? I18nService.getMessage('ruleSingular') : I18nService.getMessage('rulePlural')])}
+          {I18nService.getMessage('rulesConfigured', [
+            String(rules.length),
+            rules.length === 1
+              ? I18nService.getMessage('ruleSingular')
+              : I18nService.getMessage('rulePlural'),
+          ])}
         </Text>
       </div>
     </div>
@@ -212,7 +217,8 @@ function handleCancelDelete() {
 
                   <!-- Match type badge -->
                   <span
-                    class="{matchTypeBadge} {matchTypeBadgeGradients[rule.matchType] || 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300'}"
+                    class="{matchTypeBadge} {matchTypeBadgeGradients[rule.matchType] ||
+                      'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300'}"
                   >
                     {getMatchTypeLabel(rule.matchType)}
                   </span>
@@ -312,7 +318,8 @@ function handleCancelDelete() {
           {I18nService.getMessage('noRulesYet') || 'No rules defined yet'}
         </h3>
         <p class={emptyState.description()}>
-          {I18nService.getMessage('noRulesDescription') || 'Add rules to define how URLs should be routed to different proxies'}
+          {I18nService.getMessage('noRulesDescription') ||
+            'Add rules to define how URLs should be routed to different proxies'}
         </p>
         <Button onclick={onAddRule} color="primary" size="sm" data-testid="add-rule-empty-btn">
           {#snippet icon()}
@@ -329,7 +336,8 @@ function handleCancelDelete() {
 <ConfirmDialog
   bind:open={showDeleteDialog}
   title={I18nService.getMessage('deleteRuleTitle') || 'Delete Rule'}
-  message={I18nService.getMessage('deleteRuleMessage', deleteConfirmRule?.pattern || '') || `Are you sure you want to delete the rule "${deleteConfirmRule?.pattern}"?`}
+  message={I18nService.getMessage('deleteRuleMessage', deleteConfirmRule?.pattern || '') ||
+    `Are you sure you want to delete the rule "${deleteConfirmRule?.pattern}"?`}
   confirmLabel={I18nService.getMessage('delete')}
   cancelLabel={I18nService.getMessage('cancel')}
   variant="danger"

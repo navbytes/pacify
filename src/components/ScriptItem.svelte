@@ -179,12 +179,7 @@ async function handleScriptDelete() {
       : undefined}
   >
     <!-- Main Content Wrapper (left side in list view) -->
-    <div
-      class={cn(
-        'flex-1 min-w-0',
-        viewMode === 'list' ? 'flex flex-col gap-1' : 'space-y-2.5'
-      )}
-    >
+    <div class={cn('flex-1 min-w-0', viewMode === 'list' ? 'flex flex-col gap-1' : 'space-y-2.5')}>
       <!-- Card Header -->
       <div class={cn(flexPatterns.between, 'gap-2 min-w-0')}>
         <div class={cn(flexPatterns.centerVertical, 'gap-2 min-w-0 flex-1')}>
@@ -331,7 +326,8 @@ async function handleScriptDelete() {
               )}
               classes={cn(
                 'w-8 h-8 p-0',
-                proxy.quickSwitch && 'bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400'
+                proxy.quickSwitch &&
+                  'bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400'
               )}
               data-testid={`quick-switch-toggle-${proxy.id}`}
             >
@@ -374,13 +370,7 @@ async function handleScriptDelete() {
         </div>
       {:else}
         <!-- Grid View: Compact non-clipping footer -->
-        <div
-          class={cn(
-            flexPatterns.between,
-            'pt-3 border-t',
-            colors.border.default
-          )}
-        >
+        <div class={cn(flexPatterns.between, 'pt-3 border-t', colors.border.default)}>
           <ToggleSwitch
             checked={proxy.isActive}
             onchange={(checked) => handleSetProxy(checked, proxy.id)}

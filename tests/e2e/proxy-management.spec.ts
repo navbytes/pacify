@@ -245,7 +245,7 @@ test.describe('Backup and Restore', () => {
     const downloadPromise = page.waitForEvent('download')
 
     // Click export button using aria-label
-    await page.click('button[aria-label="Backup all proxy configurations and settings"]')
+    await page.click('button[aria-label="Save backup of all proxy configurations and settings"]')
 
     // Wait for download
     const download = await downloadPromise
