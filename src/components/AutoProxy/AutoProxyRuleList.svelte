@@ -163,7 +163,7 @@ function handleCancelDelete() {
 
   <!-- Rules List -->
   {#if rules.length > 0}
-    <div class="space-y-2.5" role="list">
+    <ul class="space-y-2.5 list-none m-0 p-0">
       {#each rules.toSorted((a, b) => a.priority - b.priority) as rule, index (rule.id)}
         {@const isOrphaned = checkIsOrphaned(rule)}
         {@const proxyColor = getProxyColor(rule)}
@@ -173,8 +173,7 @@ function handleCancelDelete() {
           dragging: isDragging,
           orphaned: isOrphaned,
         })}
-        <div
-          role="listitem"
+        <li
           draggable="true"
           ondragstart={() => handleDragStart(index)}
           ondragover={(e) => handleDragOver(e, index)}
@@ -298,9 +297,9 @@ function handleCancelDelete() {
               </div>
             </div>
           </div>
-        </div>
+        </li>
       {/each}
-    </div>
+    </ul>
   {:else}
     <!-- Empty State -->
     <div class={emptyState.wrapper()}>

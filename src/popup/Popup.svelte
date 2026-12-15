@@ -211,6 +211,7 @@ function onRadioKeydown(event: KeyboardEvent) {
         class="flex flex-col gap-1.5"
       >
         {#each sortedProxies as proxy (proxy.id)}
+          <!-- biome-ignore lint/a11y/useSemanticElements: WAI-ARIA radiogroup option rendered as custom button -->
           <button
             type="button"
             role="radio"
@@ -256,6 +257,7 @@ function onRadioKeydown(event: KeyboardEvent) {
         <div
           class="sticky bottom-0 -mx-3 mt-1 flex flex-col border-t border-slate-200 bg-white px-3 pt-2 pb-3 dark:border-slate-800 dark:bg-slate-900"
         >
+          <!-- biome-ignore lint/a11y/useSemanticElements: WAI-ARIA radiogroup option rendered as custom button -->
           <button
             type="button"
             role="radio"

@@ -213,68 +213,50 @@ Everything runs locally — nothing is uploaded. Constructs without a PACify equ
 
 ## 🏗️ Technical Architecture
 
+See [ARCHITECTURE.md](ARCHITECTURE.md) for a detailed overview of the MV3 service worker lifecycle, popup `load`-deferral strategy, chunked sync/local storage layout, and incognito architecture.
+
 ### Technology Stack
 
-- **Frontend**: Svelte 5 (with latest runes API)
-- **Language**: TypeScript 5.7+ (strict mode)
-- **Build Tool**: Vite 7 with code splitting
-- **Styling**: Tailwind CSS 4 with PostCSS, tailwind-variants for component styling
-- **Code Editor**: CodeMirror 6 (lightweight, modern)
-- **Icons**: Lucide Svelte (tree-shaken with direct imports)
-- **Testing**: Bun Test + Playwright
-- **Code Quality**: Biome (Rust-based linting & formatting), Husky (git hooks)
-- **Runtime**: Bun (10x faster than Node.js)
+- **Frontend**: Svelte 5 (runes API)
+- **Language**: TypeScript 6 (strict mode, verified with `svelte-check`)
+- **Build Tool**: Vite 8 (Rolldown) with entry-graph code splitting
+- **Styling**: Tailwind CSS 4 with PostCSS, `tailwind-variants`
+- **Code Editor**: CodeMirror 6 (lazy-loaded via dynamic `import()`)
+- **Icons**: Lucide Svelte (tree-shaken direct imports)
+- **Testing**: Bun Test (unit), Playwright (E2E + axe-core), Chrome CDP scripts (incognito & popup perf)
+- **Code Quality**: Biome (linting & formatting with a11y rules enabled), Husky (git hooks)
+- **Runtime**: Bun
 
 ### Project Structure
 
 ```text
 pacify/
 ├── src/
-│   ├── background/          # Manifest V3 service worker
-│   │   └── background.ts    # Message handling, proxy management
-│   ├── popup/               # Extension popup UI
-│   │   ├── Popup.svelte     # Quick proxy switcher
-│   │   └── popup.html
-│   ├── options/             # Options page (full settings)
-│   │   ├── Options.svelte   # Tabbed interface with drag-and-drop
-│   │   └── options.html
-│   ├── components/          # Reusable Svelte components
-│   │   ├── ProxyConfig/     # Configuration modal & forms
-│   │   ├── DragDrop/        # Drag-and-drop system
-│   │   ├── Tabs/            # Tab navigation
-│   │   └── common/          # Shared UI primitives
-│   ├── services/            # Business logic layer
-│   │   ├── chrome/          # Chrome API abstractions
-│   │   ├── i18n/            # Internationalization
-│   │   ├── CodeMirrorService.ts # CodeMirror editor integration
-│   │   ├── StorageService.ts # Settings persistence
-│   │   ├── ScriptService.ts  # PAC script validation
-│   │   ├── NotifyService.ts  # Notification system (toasts + Chrome notifications)
-│   │   └── LoggerService.ts  # Centralized logging
-│   ├── stores/              # Svelte stores (state management)
-│   │   ├── settingsStore.ts # Central app state
-│   │   ├── proxyStore.ts
-│   │   └── toastStore.ts
+│   ├── background/          # Manifest V3 service worker (background.ts + worker.ts)
+│   ├── popup/               # Extension popup UI (popup.html, boot.ts, popup.ts, Popup.svelte)
+│   ├── options/             # Options dashboard (Options.svelte + tabs)
+│   ├── privacy/             # In-extension privacy policy page
+│   ├── components/          # Reusable Svelte components, modals, AutoProxy editor, DragDrop
+│   ├── services/            # StorageService, CredentialService, SettingsWriter, PACScriptGenerator, import/export
+│   ├── stores/              # settingsStore, themeStore, toastStore
 │   ├── interfaces/          # TypeScript type definitions
-│   ├── constants/           # App constants & templates
-│   └── utils/               # Utility functions
+│   ├── constants/           # App constants & PAC templates
+│   └── utils/               # Utilities (mountApp, proxyAuth, authPermissions, errorHandling)
+├── scripts/                 # Real-Chrome CDP perf & incognito E2E harnesses
 ├── tests/
-│   ├── e2e/                 # Playwright E2E tests
-│   ├── unit/                # Vitest unit tests
-│   └── integration/         # Integration tests
-├── _locales/                # i18n message files
-│   └── en/messages.json
+│   ├── setup.ts             # Global Chrome API mock for Bun unit tests
+│   └── e2e/                 # Playwright E2E, traffic-routing & axe-core accessibility tests
+├── _locales/                # 12 localized message catalogs (parity-tested)
 └── icons/                   # Extension icons
 ```
 
 ### Chrome Extension Architecture
 
-- **Manifest Version**: 3 (latest)
-- **Service Worker**: Event-driven background script with message queue and alarm-based auto-refresh
-- **Popup**: Lightweight proxy switcher (384px width, 400px height)
-- **Options Page**: Full-featured settings with modern button group navigation
-- **Permissions**: `proxy`, `storage`, `alarms`, `notifications`
-- **Background Tasks**: Automatic PAC script updates using Chrome alarms API
+- **Manifest Version**: 3 (`"incognito": "spanning"`)
+- **Service Worker**: Synchronous top-level listener registration, read-only routine wakes, single-flight coalesced badge updates, and alarm reconciliation
+- **Popup**: Deferred past `window.load` via `boot.ts` with inline placeholder CSS (384px width)
+- **Options Page**: Full management UI with drag-and-drop Quick Switch, Auto-Proxy rule builder, and Diagnostics
+- **Permissions**: `proxy`, `storage`, `tabs`, `alarms`, `notifications`, plus optional `webRequest` + `webRequestAuthProvider` (requested only when saving proxy credentials)
 
 ## 🚀 Getting Started
 
@@ -291,16 +273,15 @@ pacify/
 
    ```bash
    bun install
-   # or: npm install / pnpm install / yarn install
    ```
 
 3. **Build the extension:**
 
    ```bash
-   # Production build
+   # Production build (outputs to dist/)
    bun run build
 
-   # Development build with watch mode
+   # Development build with watch mode (outputs to dev/)
    bun run dev:extension
    ```
 
@@ -313,28 +294,29 @@ pacify/
 ### Development Scripts
 
 ```bash
-# Development server (for component development)
-bun run dev
-
 # Build extension in watch mode
 bun run dev:extension
 
 # Production build
 bun run build
 
-# Run unit tests
+# Run unit tests (explicit glob excluding Playwright E2E specs)
 bun run test
 
-# Run E2E tests
+# Run E2E tests (requires built dist/)
 bun run test:e2e
 
-# Lint code
-bun run lint
+# Run real-Chrome incognito E2E verification
+bun run test:e2e:incognito
 
-# Format code
-bun run format
+# Benchmark real toolbar-click popup open latency (under xvfb-run -a on headless Linux)
+bun run perf:popup
 
-# Type checking
+# Lint & format checks (Biome)
+bun run check:ci
+bun run check:biome:fix
+
+# Type checking (svelte-check)
 bun run check
 ```
 
@@ -441,14 +423,14 @@ bun run check
 
 ## 📋 Chrome Permissions
 
-PACify requires minimal permissions:
+PACify requests only the permissions required for its features:
 
-- **`proxy`**: To manage Chrome's proxy settings
-- **`storage`**: To save configurations locally and sync across devices
-- **`alarms`**: For background auto-refresh of URL-based PAC scripts
-- **`notifications`**: For system notifications when enabled in settings
-
-**No permissions** for network access, browsing history, or tabs data beyond what's necessary for core functionality.
+- **`proxy`**: Configure, inspect, and clear Chrome's active proxy settings
+- **`storage`**: Save proxy configurations, preferences, cached rule lists, and local encrypted credentials
+- **`tabs`**: Reload the active `http(s)` tab on proxy switch (optional setting) and open the options page
+- **`alarms`**: Schedule background refreshes for URL-based PAC scripts and Auto-Proxy subscriptions
+- **`notifications`**: Display optional system notifications when enabled in Settings
+- **`webRequest` & `webRequestAuthProvider` (optional)**: Requested in context only when you configure proxy credentials, enabling automatic supply of credentials to proxy auth challenges
 
 ## 🔧 Configuration Options
 
@@ -494,43 +476,37 @@ PACify requires minimal permissions:
 
 ## 🧪 Testing
 
-**Test Suite Status:** 113 unit tests passing with comprehensive Chrome API mocks
-
 ### Unit Tests
 
 ```bash
 # Run all unit tests
 bun run test
 
-# Run with UI
-bun run test:ui
+# Watch mode
+bun run test:watch
 
 # Run with coverage
 bun run test:coverage
 ```
 
-**Recent Improvements:**
-- Fixed test hanging issues with Chrome API mock timing
-- Comprehensive mocks for notifications, tabs, storage, and proxy APIs
-- Enhanced test infrastructure with proper singleton handling
-
-### E2E Tests
+### E2E & Performance Tests
 
 ```bash
-# Run all E2E tests
-bun run test:e2e
+# Build dist/ first
+bun run build
 
-# Run with UI
-bun run test:e2e:ui
+# Run Playwright E2E suite (extension smoke, flows, traffic routing, axe-core a11y)
+bun run test:e2e
 
 # Run smoke tests only
 bun run test:e2e:smoke
-```
 
-**Test Automation:**
-- Playwright-based E2E testing with data-testid attributes
-- Improved test reliability with proper element selectors
-- Smoke tests for critical user flows
+# Run headless Chrome incognito spanning E2E checks
+bun run test:e2e:incognito
+
+# Benchmark real toolbar-click popup open latency
+bun run perf:popup
+```
 
 ## 🤝 Contributing
 

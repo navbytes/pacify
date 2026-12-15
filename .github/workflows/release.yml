@@ -62,6 +62,21 @@ jobs:
         if: steps.guard.outputs.exists == 'false'
         run: bun install --frozen-lockfile
 
+      - name: Verify manifest.json and package.json versions match
+        if: steps.guard.outputs.exists == 'false'
+        run: |
+          PKG_VERSION=$(jq -r '.version' package.json)
+          MANIFEST_VERSION="${{ steps.version.outputs.VERSION }}"
+          if [ "$PKG_VERSION" != "$MANIFEST_VERSION" ]; then
+            echo "Version mismatch: package.json ($PKG_VERSION) != manifest.json ($MANIFEST_VERSION)"
+            exit 1
+          fi
+          echo "Verified version sync: $MANIFEST_VERSION"
+
+      - name: Type check
+        if: steps.guard.outputs.exists == 'false'
+        run: bun run check
+
       - name: Unit tests
         if: steps.guard.outputs.exists == 'false'
         run: bun run test

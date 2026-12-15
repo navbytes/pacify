@@ -11,7 +11,7 @@ function getMessage(key: string, fallback: string): string {
   return message || fallback
 }
 
-const lastUpdated = '2026-01-25'
+const lastUpdated = '2026-12-15'
 
 interface Section {
   icon: typeof Shield
@@ -29,7 +29,7 @@ const sections: Section[] = [
     contentKey: 'privacyDataCollectionContent',
     contentFallback: `PACify does NOT collect, store, or transmit any personal data, browsing history, or usage information to external servers.
 
-All your proxy configurations, settings, and preferences are stored locally on your device using Chrome's built-in storage APIs (chrome.storage.sync and chrome.storage.local).
+All your proxy configurations, settings, and preferences are stored using Chrome's built-in storage APIs (chrome.storage.sync and chrome.storage.local).
 
 We do not use any analytics, tracking, or telemetry services.`,
   },
@@ -40,9 +40,9 @@ We do not use any analytics, tracking, or telemetry services.`,
     contentKey: 'privacyDataStorageContent',
     contentFallback: `Your data is stored in two locations:
 
-• Chrome Sync Storage: Your proxy configurations and settings are synced across your Chrome browsers if you're signed into Chrome. This is handled entirely by Google's infrastructure.
+• Chrome Sync Storage: Non-sensitive proxy configurations and preferences are synced across your Chrome browsers if you're signed into Chrome. This is handled entirely by Google's infrastructure.
 
-• Local Storage: Larger data (like PAC scripts) and temporary preferences are stored locally on your device.
+• Local Storage: Large PAC scripts, cached subscription rules, local diagnostics, theme preferences, and AES-GCM encrypted proxy credentials are stored strictly on your device (credentials are never synced).
 
 You can export and delete your data at any time through the Settings tab.`,
   },
@@ -51,24 +51,26 @@ You can export and delete your data at any time through the Settings tab.`,
     titleKey: 'privacyNetworkRequests',
     titleFallback: 'Network Requests',
     contentKey: 'privacyNetworkRequestsContent',
-    contentFallback: `PACify may make network requests only in the following situations:
+    contentFallback: `PACify makes network requests only in the following situations:
 
-• When fetching a PAC script from a URL you provide (if you configure a PAC URL)
-• When testing proxy connectivity (only when you explicitly request it)
+• When fetching a PAC script from a URL you explicitly configure
+• When fetching an Auto-Proxy rule subscription from a URL you explicitly configure
 
-These requests are made directly from your browser and do not pass through any intermediary servers we control.`,
+These requests are made directly from your browser and never pass through any intermediary servers we control.`,
   },
   {
     icon: Shield,
     titleKey: 'privacyPermissions',
     titleFallback: 'Permissions Used',
     contentKey: 'privacyPermissionsContent',
-    contentFallback: `PACify requires the following permissions:
+    contentFallback: `PACify uses the following permissions:
 
 • proxy: To configure Chrome's proxy settings
-• storage: To save your configurations locally
-• alarms: For scheduled PAC script refresh
-• tabs: To reload tabs when switching proxies (optional)
+• storage: To save your configurations, cached rule lists, and local encrypted credentials
+• alarms: For scheduled PAC script and rule-subscription refreshes
+• tabs: To reload active http(s) tabs when switching proxies (optional setting)
+• notifications: For optional desktop notifications (toggleable in Settings)
+• webRequest / webRequestAuthProvider (optional): Requested only if you configure proxy credentials
 
 We only request permissions that are essential for the extension to function.`,
   },

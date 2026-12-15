@@ -35,6 +35,7 @@ const labelClasses = $derived(
 )
 </script>
 
+<!-- biome-ignore lint/a11y/noLabelWithoutControl: associated input control is rendered via the Svelte `input` snippet -->
 <label class={labelClasses}>
   {#if icon}
     {@const Icon = icon}

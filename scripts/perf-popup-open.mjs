@@ -427,7 +427,11 @@ async function main() {
       }, 3000)
     })
     server.close()
-    rmSync(userDataDir, { recursive: true, force: true })
+    try {
+      rmSync(userDataDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 })
+    } catch {
+      // Ignore transient temp-dir cleanup races while Chrome helper processes exit
+    }
   }
 }
 

@@ -61,6 +61,7 @@ const combinedClasses = $derived(
 {:else if as === 'h6'}
   <h6 class={combinedClasses} {id}>{@render children?.()}</h6>
 {:else if as === 'label'}
+  <!-- biome-ignore lint/a11y/noLabelWithoutControl: polymorphic typography wrapper; callers associate controls externally -->
   <label class={combinedClasses} {id}>{@render children?.()}</label>
 {:else if as === 'pre'}
   <pre class={combinedClasses} {id}>{@render children?.()}</pre>

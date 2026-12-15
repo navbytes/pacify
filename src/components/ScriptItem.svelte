@@ -155,6 +155,7 @@ async function handleScriptDelete() {
   disabled={pageType === 'POPUP' || disableDrag}
   bind:dragType
 >
+  <!-- biome-ignore lint/a11y/useSemanticElements: proxy card contains nested toggle/edit/delete buttons; native button nesting is invalid HTML -->
   <div
     class={cn(
       scriptItemVariants({

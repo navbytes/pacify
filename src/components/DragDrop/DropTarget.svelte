@@ -90,7 +90,7 @@ function handleDrop(event: DragEvent) {
 }
 </script>
 
-<div
+<section
   bind:this={dropArea}
   class={cn(
     'relative',
@@ -99,7 +99,6 @@ function handleDrop(event: DragEvent) {
     isDragOver && 'animate-pulse-drop-zone',
     disabled && 'opacity-50 cursor-not-allowed'
   )}
-  role="region"
   aria-label={I18nService.getMessage('dropTarget')}
   ondragover={handleDragOver}
   ondragenter={handleDragEnter}
@@ -107,7 +106,7 @@ function handleDrop(event: DragEvent) {
   ondrop={handleDrop}
 >
   {@render children?.()}
-</div>
+</section>
 
 <style>
 @keyframes pulseDropZone {
