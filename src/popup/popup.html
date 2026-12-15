@@ -3,11 +3,29 @@
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Extension Popup</title>
-    <link rel="stylesheet" href="../app.css">
+    <title>PACify</title>
+    <style>
+    /* Placeholder matching Popup.svelte's final width (w-96 = 384px) and
+         light/dark canvas so Chrome opens the bubble at its final size and
+         colour before the deferred app bundle and CSS arrive. */
+    html,
+    body {
+      margin: 0;
+      width: 384px;
+      min-height: 220px;
+      background: #ffffff;
+      color-scheme: light dark;
+    }
+    @media (prefers-color-scheme: dark) {
+      html,
+      body {
+        background: #0f172a;
+      }
+    }
+    </style>
   </head>
   <body>
-    <div id="app" class="container mx-auto"></div>
-    <script type="module" src="./popup.ts"></script>
+    <div id="app"></div>
+    <script type="module" src="./boot.ts"></script>
   </body>
 </html>

@@ -116,6 +116,24 @@ describe('settingsStore.init', () => {
   })
 })
 
+describe('settingsStore.initForPopup', () => {
+  test('skips migrateStorage, loads with skipCredentials, and saves with preserveCredentials', async () => {
+    const proxy = makeProxy({ name: 'Popup Proxy' })
+    mockStored = { ...DEFAULT_SETTINGS, proxyConfigs: [proxy] }
+
+    await settingsStore.initForPopup()
+
+    expect(mockStorageService.migrateStorage).not.toHaveBeenCalled()
+    expect(mockStorageService.getSettings).toHaveBeenCalledWith({ skipCredentials: true })
+    expect(get(settingsStore).proxyConfigs).toHaveLength(1)
+
+    await settingsStore.setProxy(proxy.id as string, true)
+    expect(mockStorageService.saveSettings).toHaveBeenCalledWith(expect.any(Object), {
+      preserveCredentials: true,
+    })
+  })
+})
+
 describe('settingsStore.updateSettings', () => {
   test('merges partial settings into store state immediately', async () => {
     await settingsStore.updateSettings({ viewMode: 'list', showQuickSettings: false })

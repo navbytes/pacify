@@ -28,6 +28,10 @@ function createSettingsStore() {
   // Mutex flag to prevent concurrent saves
   let isSaving = false
   let pendingSave: AppSettings | null = null
+  // Tracks whether the current store state includes decrypted credentials.
+  // Popup loads with `skipCredentials: true` for fast open, so saves from
+  // popup must preserve stored credentials instead of overwriting them.
+  let loadedWithCredentials = true
 
   // Function to save settings and return a promise
   async function saveSettings(settings: AppSettings): Promise<void> {
@@ -39,7 +43,10 @@ function createSettingsStore() {
 
     isSaving = true
     try {
-      await StorageService.saveSettings(settings)
+      await StorageService.saveSettings(
+        settings,
+        loadedWithCredentials ? undefined : { preserveCredentials: true }
+      )
     } finally {
       isSaving = false
       // If a save was queued while we were saving, run it now
@@ -99,6 +106,7 @@ function createSettingsStore() {
     activeScript,
 
     load: withErrorHandling(async () => {
+      loadedWithCredentials = true
       const settings = await StorageService.getSettings()
       set(settings)
     }, ERROR_TYPES.LOAD_SETTINGS),
@@ -354,6 +362,7 @@ function createSettingsStore() {
     }, ERROR_TYPES.SAVE_SETTINGS),
 
     reloadSettings: withErrorHandling(async () => {
+      loadedWithCredentials = true
       await StorageService.invalidateCache()
       const settings = await StorageService.getSettings()
       set(settings)
@@ -384,9 +393,22 @@ function createSettingsStore() {
     }, ERROR_TYPES.SAVE_SETTINGS),
 
     init: withErrorHandling(async () => {
+      loadedWithCredentials = true
       await StorageService.migrateStorage()
       await StorageService.invalidateCache()
       const settings = await StorageService.getSettings()
+      set(settings)
+    }, ERROR_TYPES.INITIALIZATION),
+
+    /**
+     * Fast initialization path for the toolbar popup: skips legacy storage
+     * migration and PBKDF2 credential decryption since popup only displays and
+     * switches proxies. Subsequent saves preserve stored credentials.
+     */
+    initForPopup: withErrorHandling(async () => {
+      loadedWithCredentials = false
+      StorageService.invalidateCache()
+      const settings = await StorageService.getSettings({ skipCredentials: true })
       set(settings)
     }, ERROR_TYPES.INITIALIZATION),
   }

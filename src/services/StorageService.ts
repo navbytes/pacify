@@ -221,6 +221,7 @@ const AUTO_FALLBACK_CRED_KEY = 'autoProxy.fallbackInlineProxy'
 export class StorageService {
   // Cache for settings to reduce storage reads
   private static settingsCache: AppSettings | null = null
+  private static settingsCacheHasCredentials = false
   private static lastSettingsUpdate: number = 0
   private static readonly CACHE_TIMEOUT = 30000 // 30 seconds cache timeout
 
@@ -267,167 +268,176 @@ export class StorageService {
   }
 
   /**
-   * Saves settings to the appropriate storage area based on size
+   * Saves settings to the appropriate storage area based on size.
+   * When `options.preserveCredentials` is true (e.g. popup toggling active proxy
+   * after loading with `skipCredentials: true`), encrypted credentials in local
+   * storage are left untouched instead of being overwritten or cleared.
    */
-  static saveSettings = withErrorHandling(async (settings: AppSettings): Promise<void> => {
-    // Clone settings to avoid modifying the original.
-    // JSON roundtrip is required — structuredClone throws DOMException
-    // on Svelte 5's reactive $state Proxy objects passed from components.
-    const settingsCopy: AppSettings = JSON.parse(JSON.stringify(settings))
+  static saveSettings = withErrorHandling(
+    async (settings: AppSettings, options?: { preserveCredentials?: boolean }): Promise<void> => {
+      // Clone settings to avoid modifying the original.
+      // JSON roundtrip is required — structuredClone throws DOMException
+      // on Svelte 5's reactive $state Proxy objects passed from components.
+      const settingsCopy: AppSettings = JSON.parse(JSON.stringify(settings))
 
-    // Extract and save credentials separately (encrypted, local-only)
-    for (const config of settingsCopy.proxyConfigs) {
-      if (config.id) {
-        const creds = this.extractCredentials(config)
-        if (Object.keys(creds).length > 0) {
-          await CredentialService.saveCredentials(config.id, creds)
-        } else {
-          await CredentialService.deleteCredentials(config.id)
+      // Extract and save credentials separately (encrypted, local-only)
+      if (!options?.preserveCredentials) {
+        for (const config of settingsCopy.proxyConfigs) {
+          if (config.id) {
+            const creds = this.extractCredentials(config)
+            if (Object.keys(creds).length > 0) {
+              await CredentialService.saveCredentials(config.id, creds)
+            } else {
+              await CredentialService.deleteCredentials(config.id)
+            }
+          }
         }
       }
-    }
 
-    // Local-storage writes issued while building the sync copy. Collected and
-    // awaited below so a save doesn't resolve before its offloaded data lands.
-    const localWrites: Promise<void>[] = []
+      // Local-storage writes issued while building the sync copy. Collected and
+      // awaited below so a save doesn't resolve before its offloaded data lands.
+      const localWrites: Promise<void>[] = []
 
-    // Which Auto-Proxy rule lists this device already holds a local copy of.
-    // Read up front, before the mirroring below creates any, because that
-    // distinction is what tells "the user cleared these rules" apart from
-    // "these rules were spilled on some other device".
-    const autoConfigIds = settingsCopy.proxyConfigs
-      .filter((c) => c.id && c.autoProxy)
-      .map((c) => c.id as string)
-    const mirroredRules = autoConfigIds.length
-      ? await withStorageRetry(() => chrome.storage.local.get(autoConfigIds.map(autoRulesKey)))
-      : {}
-    const ownsRulesOf = (configId: string): boolean => autoRulesKey(configId) in mirroredRules
+      // Which Auto-Proxy rule lists this device already holds a local copy of.
+      // Read up front, before the mirroring below creates any, because that
+      // distinction is what tells "the user cleared these rules" apart from
+      // "these rules were spilled on some other device".
+      const autoConfigIds = settingsCopy.proxyConfigs
+        .filter((c) => c.id && c.autoProxy)
+        .map((c) => c.id as string)
+      const mirroredRules = autoConfigIds.length
+        ? await withStorageRetry(() => chrome.storage.local.get(autoConfigIds.map(autoRulesKey)))
+        : {}
+      const ownsRulesOf = (configId: string): boolean => autoRulesKey(configId) in mirroredRules
 
-    // Store base settings in sync storage
-    const baseSettings: AppSettings = {
-      ...settingsCopy,
-      proxyConfigs: settingsCopy.proxyConfigs.map((config) => {
-        // Strip credentials from sync storage — they are stored encrypted in local storage
-        if (config.rules) {
-          config = {
-            ...config,
-            rules: {
-              ...config.rules,
-              singleProxy: this.stripCredentials(config.rules.singleProxy),
-              proxyForHttp: this.stripCredentials(config.rules.proxyForHttp),
-              proxyForHttps: this.stripCredentials(config.rules.proxyForHttps),
-              proxyForFtp: this.stripCredentials(config.rules.proxyForFtp),
-              fallbackProxy: this.stripCredentials(config.rules.fallbackProxy),
-            },
-          }
-        }
-
-        // Strip Auto-Proxy inline credentials before mirroring to local or writing to sync
-        if (config.autoProxy) {
-          config = {
-            ...config,
-            autoProxy: {
-              ...config.autoProxy,
-              ...(config.autoProxy.fallbackInlineProxy !== undefined
-                ? {
-                    fallbackInlineProxy: this.stripCredentials(
-                      config.autoProxy.fallbackInlineProxy
-                    ),
-                  }
-                : {}),
-              rules: (config.autoProxy.rules ?? []).map((rule) =>
-                rule.inlineProxy !== undefined
-                  ? { ...rule, inlineProxy: this.stripCredentials(rule.inlineProxy) }
-                  : rule
-              ),
-              ...(config.autoProxy.subscriptions !== undefined
-                ? {
-                    subscriptions: config.autoProxy.subscriptions.map((sub) =>
-                      sub.inlineProxy !== undefined
-                        ? { ...sub, inlineProxy: this.stripCredentials(sub.inlineProxy) }
-                        : sub
-                    ),
-                  }
-                : {}),
-            },
-          }
-        }
-
-        // Mirror Auto-Proxy rules to local storage on every save, so they are
-        // already there if this or a later save has to spill them out of sync.
-        // An empty list is mirrored only over a copy this device already owns —
-        // that records a real deletion. Creating one from nothing would forge
-        // proof that rules spilled on another device are gone.
-        if (config.id && config.autoProxy) {
-          const rules = config.autoProxy.rules ?? []
-          const unchanged =
-            JSON.stringify(mirroredRules[autoRulesKey(config.id)]) === JSON.stringify(rules)
-          if ((rules.length > 0 || ownsRulesOf(config.id)) && !unchanged) {
-            localWrites.push(this.storeAutoProxyRules(config.id, rules))
-          }
-        }
-
-        // If PAC script data is large, we'll store it separately
-        if (config.pacScript?.data && config.pacScript.data.length > SYNC_SIZE_LIMIT) {
-          const scriptId = config.id || crypto.randomUUID()
-          // Store large PAC script in local storage
-          localWrites.push(this.storeScriptData(scriptId, config.pacScript.data))
-
-          // Replace script data with a reference
-          config = {
-            ...config,
-            pacScript: {
-              ...config.pacScript,
-              data: `__REF_${scriptId}__`,
-            },
-          }
-        }
-
-        // Strip subscription cachedRules from sync storage (too large) and store in local storage
-        if (config.autoProxy?.subscriptions) {
-          const configId = config.id || crypto.randomUUID()
-          const subsWithRules = config.autoProxy.subscriptions.filter(
-            (s) => s.cachedRules && s.cachedRules.length > 0
-          )
-
-          if (subsWithRules.length > 0) {
-            // Store all cached rules in local storage keyed by config ID
-            const cachedRulesMap: Record<string, string[]> = {}
-            for (const sub of subsWithRules) {
-              if (sub.cachedRules) {
-                cachedRulesMap[sub.id] = sub.cachedRules
-              }
+      // Store base settings in sync storage
+      const baseSettings: AppSettings = {
+        ...settingsCopy,
+        proxyConfigs: settingsCopy.proxyConfigs.map((config) => {
+          // Strip credentials from sync storage — they are stored encrypted in local storage
+          if (config.rules) {
+            config = {
+              ...config,
+              rules: {
+                ...config.rules,
+                singleProxy: this.stripCredentials(config.rules.singleProxy),
+                proxyForHttp: this.stripCredentials(config.rules.proxyForHttp),
+                proxyForHttps: this.stripCredentials(config.rules.proxyForHttps),
+                proxyForFtp: this.stripCredentials(config.rules.proxyForFtp),
+                fallbackProxy: this.stripCredentials(config.rules.fallbackProxy),
+              },
             }
-            localWrites.push(this.storeSubscriptionRules(configId, cachedRulesMap))
           }
 
-          // Strip cachedRules from the sync copy
-          config = {
-            ...config,
-            autoProxy: {
-              ...config.autoProxy,
-              subscriptions: config.autoProxy.subscriptions.map((sub) => {
-                const { cachedRules: _, ...subWithoutRules } = sub
-                return subWithoutRules
-              }),
-            },
+          // Strip Auto-Proxy inline credentials before mirroring to local or writing to sync
+          if (config.autoProxy) {
+            config = {
+              ...config,
+              autoProxy: {
+                ...config.autoProxy,
+                ...(config.autoProxy.fallbackInlineProxy !== undefined
+                  ? {
+                      fallbackInlineProxy: this.stripCredentials(
+                        config.autoProxy.fallbackInlineProxy
+                      ),
+                    }
+                  : {}),
+                rules: (config.autoProxy.rules ?? []).map((rule) =>
+                  rule.inlineProxy !== undefined
+                    ? { ...rule, inlineProxy: this.stripCredentials(rule.inlineProxy) }
+                    : rule
+                ),
+                ...(config.autoProxy.subscriptions !== undefined
+                  ? {
+                      subscriptions: config.autoProxy.subscriptions.map((sub) =>
+                        sub.inlineProxy !== undefined
+                          ? { ...sub, inlineProxy: this.stripCredentials(sub.inlineProxy) }
+                          : sub
+                      ),
+                    }
+                  : {}),
+              },
+            }
           }
-        }
 
-        return config
-      }),
-    }
+          // Mirror Auto-Proxy rules to local storage on every save, so they are
+          // already there if this or a later save has to spill them out of sync.
+          // An empty list is mirrored only over a copy this device already owns —
+          // that records a real deletion. Creating one from nothing would forge
+          // proof that rules spilled on another device are gone.
+          if (config.id && config.autoProxy) {
+            const rules = config.autoProxy.rules ?? []
+            const unchanged =
+              JSON.stringify(mirroredRules[autoRulesKey(config.id)]) === JSON.stringify(rules)
+            if ((rules.length > 0 || ownsRulesOf(config.id)) && !unchanged) {
+              localWrites.push(this.storeAutoProxyRules(config.id, rules))
+            }
+          }
 
-    // Offloaded data must be durable before the sync copy that references it.
-    await Promise.all(localWrites)
+          // If PAC script data is large, we'll store it separately
+          if (config.pacScript?.data && config.pacScript.data.length > SYNC_SIZE_LIMIT) {
+            const scriptId = config.id || crypto.randomUUID()
+            // Store large PAC script in local storage
+            localWrites.push(this.storeScriptData(scriptId, config.pacScript.data))
 
-    // Save base settings to sync storage
-    await StorageService.writeSyncSettings(baseSettings)
+            // Replace script data with a reference
+            config = {
+              ...config,
+              pacScript: {
+                ...config.pacScript,
+                data: `__REF_${scriptId}__`,
+              },
+            }
+          }
 
-    // Update cache
-    this.settingsCache = settings
-    this.lastSettingsUpdate = Date.now()
-  }, ERROR_TYPES.SAVE_SETTINGS)
+          // Strip subscription cachedRules from sync storage (too large) and store in local storage
+          if (config.autoProxy?.subscriptions) {
+            const configId = config.id || crypto.randomUUID()
+            const subsWithRules = config.autoProxy.subscriptions.filter(
+              (s) => s.cachedRules && s.cachedRules.length > 0
+            )
+
+            if (subsWithRules.length > 0) {
+              // Store all cached rules in local storage keyed by config ID
+              const cachedRulesMap: Record<string, string[]> = {}
+              for (const sub of subsWithRules) {
+                if (sub.cachedRules) {
+                  cachedRulesMap[sub.id] = sub.cachedRules
+                }
+              }
+              localWrites.push(this.storeSubscriptionRules(configId, cachedRulesMap))
+            }
+
+            // Strip cachedRules from the sync copy
+            config = {
+              ...config,
+              autoProxy: {
+                ...config.autoProxy,
+                subscriptions: config.autoProxy.subscriptions.map((sub) => {
+                  const { cachedRules: _, ...subWithoutRules } = sub
+                  return subWithoutRules
+                }),
+              },
+            }
+          }
+
+          return config
+        }),
+      }
+
+      // Offloaded data must be durable before the sync copy that references it.
+      await Promise.all(localWrites)
+
+      // Save base settings to sync storage
+      await StorageService.writeSyncSettings(baseSettings)
+
+      // Update cache
+      this.settingsCache = settings
+      this.settingsCacheHasCredentials = !options?.preserveCredentials
+      this.lastSettingsUpdate = Date.now()
+    },
+    ERROR_TYPES.SAVE_SETTINGS
+  )
 
   /**
    * Writes base settings to sync storage, as a single `settings` item when it
@@ -608,14 +618,21 @@ export class StorageService {
   }
 
   /**
-   * Retrieves settings from storage, resolving any large script references
+   * Retrieves settings from storage, resolving any large script references.
+   * Pass `{ skipCredentials: true }` for contexts like the toolbar popup that
+   * only display/toggle proxies and don't need PBKDF2 credential decryption.
    */
   static getSettings = withErrorHandlingAndFallback(
-    async (): Promise<AppSettings> => {
+    async (options?: { skipCredentials?: boolean }): Promise<AppSettings> => {
+      const skipCredentials = options?.skipCredentials === true
       const now = Date.now()
 
-      // Use cache if it's still fresh
-      if (this.settingsCache && now - this.lastSettingsUpdate < this.CACHE_TIMEOUT) {
+      // Use cache if it's still fresh and satisfies credential requirements
+      if (
+        this.settingsCache &&
+        now - this.lastSettingsUpdate < this.CACHE_TIMEOUT &&
+        (skipCredentials || this.settingsCacheHasCredentials)
+      ) {
         return this.settingsCache
       }
 
@@ -632,7 +649,7 @@ export class StorageService {
         // A chunked write from another device may have only partially arrived.
         // Serve the last good copy instead of resetting to defaults; the next
         // read (cache is left stale on purpose) retries storage.
-        if (this.settingsCache) {
+        if (this.settingsCache && (skipCredentials || this.settingsCacheHasCredentials)) {
           logger.warn('Settings unreadable, serving cached copy:', error)
           return this.settingsCache
         }
@@ -684,8 +701,8 @@ export class StorageService {
               }
             }
 
-            // Restore credentials from encrypted local storage
-            if (config.id) {
+            // Restore credentials from encrypted local storage unless skipped
+            if (!skipCredentials && config.id) {
               const creds = await CredentialService.loadCredentials(config.id)
               if (creds) {
                 const restoreServer = (
@@ -762,6 +779,7 @@ export class StorageService {
 
       // Update cache
       this.settingsCache = resolvedSettings
+      this.settingsCacheHasCredentials = !skipCredentials
       this.lastSettingsUpdate = now
 
       return resolvedSettings
@@ -864,6 +882,7 @@ export class StorageService {
    */
   static invalidateCache(): void {
     StorageService.settingsCache = null
+    StorageService.settingsCacheHasCredentials = false
     StorageService.lastSettingsUpdate = 0
   }
 

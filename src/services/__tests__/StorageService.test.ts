@@ -813,4 +813,52 @@ describe('StorageService sync layout', () => {
     expect(restored.proxyConfigs).toHaveLength(1)
     expect(restored.proxyConfigs[0].name).toBe('Recovered')
   })
+
+  test('skipCredentials avoids credential decryption and preserveCredentials keeps them intact on save', async () => {
+    const withCreds: AppSettings = {
+      ...DEFAULT_SETTINGS,
+      proxyConfigs: [
+        {
+          id: 'cred-popup-1',
+          name: 'Auth Proxy',
+          color: '#2563eb',
+          isActive: false,
+          mode: 'fixed_servers',
+          rules: {
+            singleProxy: {
+              scheme: 'http',
+              host: 'auth.proxy',
+              port: '8080',
+              username: 'alice',
+              password: 'top-secret-password',
+            },
+          },
+        },
+      ],
+    }
+
+    await StorageService.saveSettings(withCreds)
+    StorageService.invalidateCache()
+
+    // Popup read skips CredentialService
+    const popupSettings = await StorageService.getSettings({ skipCredentials: true })
+    expect(popupSettings.proxyConfigs[0].rules?.singleProxy?.username).toBeUndefined()
+    expect(popupSettings.proxyConfigs[0].rules?.singleProxy?.password).toBeUndefined()
+
+    // Popup activates the proxy and saves with preserveCredentials: true
+    const toggled: AppSettings = {
+      ...popupSettings,
+      activeScriptId: 'cred-popup-1',
+      proxyConfigs: popupSettings.proxyConfigs.map((c) => ({ ...c, isActive: true })),
+    }
+    await StorageService.saveSettings(toggled, { preserveCredentials: true })
+
+    // Full read (e.g. background onAuthRequired or Options) still decrypts intact credentials
+    StorageService.invalidateCache()
+    const fullSettings = await StorageService.getSettings()
+    expect(fullSettings.activeScriptId).toBe('cred-popup-1')
+    expect(fullSettings.proxyConfigs[0].isActive).toBe(true)
+    expect(fullSettings.proxyConfigs[0].rules?.singleProxy?.username).toBe('alice')
+    expect(fullSettings.proxyConfigs[0].rules?.singleProxy?.password).toBe('top-secret-password')
+  })
 })

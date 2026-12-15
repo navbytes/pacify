@@ -69,6 +69,13 @@ function createThemeStore() {
 
   return {
     subscribe,
+    /**
+     * Synchronously apply the OS prefers-color-scheme fallback before initial mount
+     * so pages paint immediately without awaiting chrome.storage.local.
+     */
+    applySystemFallback: () => {
+      applyTheme('system')
+    },
     setTheme: async (theme: Theme) => {
       try {
         await chrome.storage.local.set({ [STORAGE_KEY]: theme })
