@@ -47,10 +47,11 @@ function validateHost(value: string): string {
   return ''
 }
 
-function validatePort(value: string): string {
-  if (!value.trim()) return ''
+function validatePort(value: string | number): string {
+  const str = String(value ?? '').trim()
+  if (!str) return ''
 
-  const portNum = parseInt(value, 10)
+  const portNum = parseInt(str, 10)
   if (Number.isNaN(portNum) || portNum < 1 || portNum > 65535) {
     return I18nService.getMessage('invalidPort') || 'Port must be between 1 and 65535'
   }

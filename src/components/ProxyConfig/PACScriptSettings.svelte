@@ -389,7 +389,9 @@ onDestroy(async () => {
     <div
       id="editorContainer"
       bind:this={editorContainer}
-      class="border rounded-md overflow-hidden {!pacUrl && !scriptValidation.isValid ? 'border-red-400 dark:border-red-600' : 'border-slate-300 dark:border-slate-600'}"
+      class="border rounded-md overflow-hidden {!pacUrl && !scriptValidation.isValid
+        ? 'border-red-400 dark:border-red-600'
+        : 'border-slate-300 dark:border-slate-600'}"
       style="height: {editorHeight}"
     ></div>
 

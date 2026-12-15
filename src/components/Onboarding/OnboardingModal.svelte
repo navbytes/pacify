@@ -195,10 +195,7 @@ const isFirstStep = $derived(currentStep === 0)
     <div
       use:modalFocus
       tabindex="-1"
-      class={cn(
-        modalVariants.content({ size: 'md' }),
-        'mx-4 animate-scale-in overflow-hidden'
-      )}
+      class={cn(modalVariants.content({ size: 'md' }), 'mx-4 animate-scale-in overflow-hidden')}
     >
       <!-- Content -->
       <div class="p-7">
@@ -303,7 +300,10 @@ const isFirstStep = $derived(currentStep === 0)
                 {#snippet icon()}
                   <Download size={14} />
                 {/snippet}
-                {getMessage('onboardingImport', 'Coming from another proxy manager? Import your setup')}
+                {getMessage(
+                  'onboardingImport',
+                  'Coming from another proxy manager? Import your setup'
+                )}
               </Button>
             </div>
           {/if}

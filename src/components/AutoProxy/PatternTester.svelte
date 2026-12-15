@@ -115,7 +115,8 @@ function getProxyColor(rule: AutoProxyRule | undefined): string {
           type="text"
           bind:value={testUrl}
           onkeydown={handleKeydown}
-          placeholder={I18nService.getMessage('testUrlPlaceholder') || 'Enter a URL to test (e.g., https://google.com)'}
+          placeholder={I18nService.getMessage('testUrlPlaceholder') ||
+            'Enter a URL to test (e.g., https://google.com)'}
           class="{formInputVariants({ state: 'default', variant: 'mono' })} pl-9"
           data-testid="test-url-input"
         >
@@ -191,7 +192,8 @@ function getProxyColor(rule: AutoProxyRule | undefined): string {
                   </span>
                   <div class="flex items-center gap-2 flex-wrap text-xs mt-1">
                     <span class="text-slate-500 dark:text-slate-400">
-                      {I18nService.getMessage('useFallback') || 'Fallback behavior will be used for this URL'}
+                      {I18nService.getMessage('useFallback') ||
+                        'Fallback behavior will be used for this URL'}
                     </span>
                     <ArrowRight size={13} class="text-slate-400" />
                     <span class="font-medium text-slate-700 dark:text-slate-200">

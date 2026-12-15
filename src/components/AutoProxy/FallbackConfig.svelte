@@ -92,7 +92,8 @@ function handleChange(proxyType: AutoProxyRouteType, proxyId?: string, inlinePro
             </div>
           </div>
           <Text size="sm" classes="text-red-700 dark:text-red-300">
-            {I18nService.getMessage('orphanedProxyWarning') || 'The referenced proxy has been deleted. Please select a different proxy.'}
+            {I18nService.getMessage('orphanedProxyWarning') ||
+              'The referenced proxy has been deleted. Please select a different proxy.'}
           </Text>
         </div>
       </div>

@@ -88,10 +88,7 @@ function handleKeydown(event: KeyboardEvent) {
       <div class="flex items-center gap-3 min-w-0">
         {#if icon}
           <div
-            class={cn(
-              'shrink-0 w-9 h-9 rounded-lg flex items-center justify-center',
-              iconBgClass
-            )}
+            class={cn('shrink-0 w-9 h-9 rounded-lg flex items-center justify-center', iconBgClass)}
           >
             {@render icon()}
           </div>

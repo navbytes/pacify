@@ -221,9 +221,7 @@ function handleInlineChange() {
         <Text size="xs" weight="medium" classes="block text-slate-600 dark:text-slate-300 mb-2">
           {I18nService.getMessage('authentication') || 'Authentication'}
           (
-          {I18nService.getMessage(
-            'optional'
-          ) || 'Optional'}
+          {I18nService.getMessage('optional') || 'Optional'}
           )
         </Text>
         <FlexGroup direction="horizontal" childrenGap="sm">
