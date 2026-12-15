@@ -10,6 +10,8 @@ interface Props {
   color?: string
   isActive?: boolean
   badgeLabel?: string
+  nameInputId?: string
+  namePlaceholder?: string
 }
 
 let {
@@ -17,6 +19,8 @@ let {
   color = $bindable('gray'),
   isActive = $bindable(false),
   badgeLabel = $bindable(''),
+  nameInputId = 'scriptName',
+  namePlaceholder = I18nService.getMessage('enterConfigurationName'),
 }: Props = $props()
 
 const MAX_NAME_LENGTH = 50
@@ -71,44 +75,48 @@ function handleNameInput() {
 }
 </script>
 
-<FlexGroup childrenGap="lg" alignItems="center" justifyContent="between">
-  <div class="flex-1">
-    <div class="flex items-center justify-between mb-1">
-      <label for="scriptName" class={formLabelVariants({ spacing: 'none' })}>
+<FlexGroup childrenGap="md" alignItems="start" justifyContent="between">
+  <div class="flex-1 min-w-0">
+    <div class="flex items-center justify-between mb-1.5">
+      <label for={nameInputId} class={formLabelVariants({ size: 'xs', spacing: 'none' })}>
         {I18nService.getMessage('configurationName')}
         <Text classes="text-red-500">*</Text>
       </label>
-      <Text size="xs" color={charCount > MAX_NAME_LENGTH ? 'error' : 'muted'} classes="font-medium">
+      <Text
+        size="xs"
+        color={charCount > MAX_NAME_LENGTH ? 'error' : 'muted'}
+        classes="font-mono tabular-nums"
+      >
         {charCount}/{MAX_NAME_LENGTH}
       </Text>
     </div>
     <input
       type="text"
-      id="scriptName"
+      id={nameInputId}
       bind:value={name}
       oninput={handleNameInput}
       onblur={handleNameBlur}
       maxlength={MAX_NAME_LENGTH}
       class={inputVariants({ state: nameError && nameTouched ? 'error' : 'default', size: 'md' })}
-      placeholder={I18nService.getMessage('enterConfigurationName')}
+      placeholder={namePlaceholder}
       data-testid="config-name-input"
     >
     {#if nameError && nameTouched}
       <Text as="p" size="xs" classes="mt-1 text-red-600 dark:text-red-400">{nameError}</Text>
     {/if}
   </div>
-  <div>
-    <Text size="sm" weight="medium" classes="block text-slate-700 dark:text-slate-300 mb-1">
+  <div class="shrink-0">
+    <Text size="xs" weight="medium" classes="block text-slate-700 dark:text-slate-300 mb-1.5">
       {I18nService.getMessage('color')}
       <Text classes="text-red-500">*</Text>
     </Text>
     <div
-      class="relative inline-flex items-center rounded shadow focus:outline-none focus:ring-2 focus:ring-offset-2"
+      class="relative inline-flex items-center justify-center h-[38px] w-14 rounded-lg border border-black/15 dark:border-white/15 shadow-xs focus-within:ring-2 focus-within:ring-blue-500/30"
       style="background-color: {color}"
     >
       <LabelButton color="secondary" hideType="invisible" minimal>
         {#snippet children()}
-          <Text classes="relative inline-flex py-2 px-4">&nbsp;</Text>
+          <Text classes="relative inline-flex w-14 h-[38px]">&nbsp;</Text>
         {/snippet}
         {#snippet input()}
           <input type="color" bind:value={color} data-testid="config-color-input">
@@ -120,20 +128,20 @@ function handleNameInput() {
 
 <!-- Badge label is a power-user cosmetic (the 2–4 char toolbar abbreviation);
      keep it out of the default create flow behind an Advanced disclosure. -->
-<details class="mt-4 group">
+<details class="mt-3.5 group">
   <summary
-    class="flex items-center gap-1.5 cursor-pointer select-none text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-slate-800 dark:hover:text-slate-100 list-none"
+    class="flex items-center gap-1.5 cursor-pointer select-none text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-slate-100 list-none"
   >
     <span class="transition-transform group-open:rotate-90" aria-hidden="true">▸</span>
     {I18nService.getMessage('advancedOptions') || 'Advanced'}
   </summary>
-  <div class="mt-3 pl-4">
-    <div class="flex items-center justify-between mb-1">
-      <label for="badgeLabel" class={formLabelVariants({ spacing: 'none' })}>
+  <div class="mt-3 pl-3.5">
+    <div class="flex items-center justify-between mb-1.5">
+      <label for="badgeLabel" class={formLabelVariants({ size: 'xs', spacing: 'none' })}>
         {I18nService.getMessage('badgeLabel')}
         <Text size="xs" color="muted" classes="ml-1 font-normal">(Optional)</Text>
       </label>
-      <Text size="xs" color="muted" classes="font-medium">
+      <Text size="xs" color="muted" classes="font-mono tabular-nums">
         {badgeLabel.length}/{MAX_BADGE_LENGTH}
       </Text>
     </div>
@@ -148,7 +156,7 @@ function handleNameInput() {
         data-testid="config-badge-input"
       >
       <div
-        class="shrink-0 px-2 py-0.5 rounded text-xs font-bold text-white shadow-sm"
+        class="shrink-0 px-2 py-0.5 rounded text-xs font-mono font-bold text-white shadow-xs"
         style="background-color: {color}"
         aria-hidden="true"
       >

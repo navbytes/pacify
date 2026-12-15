@@ -8,13 +8,11 @@ import { logger } from '@/services/LoggerService'
 import { SettingsWriter } from '@/services/SettingsWriter'
 import { toastStore } from '@/stores/toastStore'
 import { toChromeProxyServer } from '@/utils/chrome'
-import { flexPatterns, modalVariants } from '@/utils/classPatterns'
-import { cn } from '@/utils/cn'
 import { getRandomProxyColor } from '@/utils/colors'
 import { fetchPacViaBackground } from '@/utils/fetchPac'
-import { Globe, Power, Radar, Settings, X, Zap } from '@/utils/icons'
-import { modalFocus } from '@/utils/modalFocus'
+import { AlertCircle, Globe, Power, Radar, Settings, Zap } from '@/utils/icons'
 import Button from '../Button.svelte'
+import Modal from '../Modal.svelte'
 import Text from '../Text.svelte'
 import BasicSettings from './BasicSettings.svelte'
 import ConnectionTypeSelect from './ConnectionTypeSelect.svelte'
@@ -261,325 +259,164 @@ async function handleSubmit(event: Event) {
 function handleClose() {
   onCancel()
 }
-
-function handleKeydown(event: KeyboardEvent) {
-  // Focus trapping is handled by the shared `modalFocus` action.
-  if (event.key === 'Escape') {
-    handleClose()
-  }
-}
-
-function handleBackdropClick(event: MouseEvent) {
-  if (event.target === event.currentTarget) handleClose()
-}
 </script>
 
-<div
-  class={cn(modalVariants.overlay(), flexPatterns.center)}
-  data-testid="proxy-config-modal"
-  onclick={handleBackdropClick}
-  onkeydown={handleKeydown}
-  role="dialog"
-  aria-modal="true"
-  aria-labelledby="editor-title"
-  tabindex="-1"
+<Modal
+  title={proxyConfig
+    ? I18nService.getMessage('editProxy') || 'Edit Proxy'
+    : I18nService.getMessage('proxyConfiguration')}
+  subtitle={proxyConfig
+    ? `Editing: ${proxyConfig.name}`
+    : I18nService.getMessage('createProxySubtitle')}
+  titleId="editor-title"
+  size="xl"
+  onClose={handleClose}
+  testId="proxy-config-modal"
+  titleTestId="modal-title"
+  closeTestId="modal-close-btn"
 >
-  <!-- Modal Content -->
-  <div
-    class={cn(
-      modalVariants.content({ size: 'xl' }),
-      'mx-4 animate-scale-in flex flex-col max-h-[90vh] overflow-hidden'
-    )}
-    use:modalFocus
-    tabindex="-1"
-  >
-    <!-- Accent bar for editor identity -->
-    <div class="h-1 shrink-0 bg-linear-to-r from-blue-500 to-indigo-500"></div>
+  {#snippet icon()}
+    <Settings size={18} />
+  {/snippet}
 
-    <form class={cn(flexPatterns.col, 'flex-1 min-h-0 relative')} onsubmit={handleSubmit}>
-      <!-- Header -->
-      <div class="relative px-6 py-5 border-b border-slate-200/50 dark:border-slate-700/50">
-        <div class="flex items-center justify-between">
-          <div class="flex items-center gap-4">
-            <!-- Icon badge -->
+  <form id="proxy-config-form" class="space-y-5" onsubmit={handleSubmit}>
+    <!-- Basic Settings Section -->
+    <div
+      class="rounded-xl p-4 bg-slate-50/80 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800"
+    >
+      <BasicSettings bind:name bind:color bind:badgeLabel bind:isActive />
+    </div>
+
+    <!-- Connection type — de-jargoned "what kind of proxy" (item 9/10) -->
+    <div>
+      <span class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
+        {I18nService.getMessage('connectionType')}
+        <span class="text-red-500">*</span>
+      </span>
+      <ConnectionTypeSelect
+        bind:value={proxyMode}
+        onRouteBySite={proxyConfig ? undefined : onSwitchToRouting}
+      />
+    </div>
+
+    <!-- Mode-specific Configuration -->
+    {#key proxyMode}
+      <div transition:slide={{ duration: 180, easing: cubicOut }}>
+        {#if proxyMode === 'system'}
+          <div
+            class="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 flex items-center gap-3"
+          >
             <div
-              class="shrink-0 w-10 h-10 rounded-full flex items-center justify-center bg-blue-100 dark:bg-blue-900/40"
+              class="w-8 h-8 rounded-lg bg-slate-200/70 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center shrink-0"
             >
-              <Settings size={20} class="text-blue-600 dark:text-blue-300" />
+              <Globe size={16} />
             </div>
-            <div>
-              <h2
-                id="editor-title"
-                class="text-xl font-bold text-slate-800 dark:text-slate-100"
-                data-testid="modal-title"
-              >
-                {proxyConfig ? I18nService.getMessage('editProxy') || 'Edit Proxy' : I18nService.getMessage('proxyConfiguration')}
-              </h2>
-              <p class="text-sm text-slate-600 dark:text-slate-300 mt-0.5">
-                {proxyConfig
-                    ? `Editing: ${proxyConfig.name}`
-                    : I18nService.getMessage('createProxySubtitle')}
-              </p>
-            </div>
+            <Text as="p" size="sm" color="muted">{I18nService.getMessage('systemProxy')}</Text>
           </div>
-
-          <!-- Close button -->
-          <Button
-            type="button"
-            onclick={handleClose}
-            color="ghost"
-            variant="minimal"
-            aria-label={I18nService.getMessage('close')}
-            classes="p-2 min-w-11 min-h-11 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
-            data-testid="modal-close-btn"
+        {:else if proxyMode === 'direct'}
+          <div
+            class="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 flex items-center gap-3"
           >
-            {#snippet icon()}
-              <X size={20} />
-            {/snippet}
-          </Button>
-        </div>
-      </div>
-
-      <!-- Scrollable Content -->
-      <div class="px-6 py-5 space-y-6 overflow-y-auto max-h-[calc(90vh-200px)]">
-        <!-- Basic Settings Section -->
-        <div class="relative overflow-hidden rounded-xl">
-          <div
-            class="absolute inset-0 bg-linear-to-br from-slate-50 to-slate-50 dark:from-slate-800/50 dark:via-slate-800/50 dark:to-slate-800/50"
-          ></div>
-          <div
-            class="absolute top-0 left-0 right-0 h-0.5 bg-linear-to-r from-slate-400 to-slate-500"
-          ></div>
-
-          <div class="relative p-4 border border-slate-200/50 dark:border-slate-700/30 rounded-xl">
-            <div class="flex items-center gap-2 mb-4">
-              <div class="relative">
-                <div
-                  class="relative p-1.5 rounded-lg bg-linear-to-br from-slate-500 to-slate-600 shadow-sm"
-                >
-                  <Settings size={14} class="text-white" />
-                </div>
-              </div>
-              <Text weight="semibold" size="sm" classes="text-slate-700 dark:text-slate-200">
-                {I18nService.getMessage('basicSettings')}
-              </Text>
+            <div
+              class="w-8 h-8 rounded-lg bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0"
+            >
+              <Zap size={16} />
             </div>
-            <BasicSettings bind:name bind:color bind:badgeLabel bind:isActive />
+            <Text as="p" size="sm" color="muted">{I18nService.getMessage('directModeHelp')}</Text>
           </div>
-        </div>
-
-        <!-- Connection type — de-jargoned "what kind of proxy" (item 9/10) -->
-        <div>
-          <span class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
-            {I18nService.getMessage('connectionType')}
-            <span class="text-red-500">*</span>
-          </span>
-          <ConnectionTypeSelect
-            bind:value={proxyMode}
-            onRouteBySite={proxyConfig ? undefined : onSwitchToRouting}
-          />
-        </div>
-
-        <!-- Mode-specific Configuration -->
-        {#key proxyMode}
-          <div transition:slide={{ duration: 200, easing: cubicOut }}>
-            {#if proxyMode === 'system'}
-              <div class="relative overflow-hidden rounded-xl">
-                <div
-                  class="absolute inset-0 bg-linear-to-br from-slate-50 to-slate-100/50 dark:from-slate-700/50 dark:to-slate-800/30"
-                ></div>
-                <div
-                  class="absolute top-0 left-0 right-0 h-0.5 bg-linear-to-r from-slate-400 to-slate-500"
-                ></div>
-                <div class="relative p-5 border border-slate-200 dark:border-slate-700 rounded-xl">
-                  <div class="flex items-center gap-3">
-                    <div class="p-2 rounded-lg bg-slate-100 dark:bg-slate-700">
-                      <Globe size={20} class="text-slate-600 dark:text-slate-300" />
-                    </div>
-                    <Text as="p" color="muted">{I18nService.getMessage('systemProxy')}</Text>
-                  </div>
-                </div>
-              </div>
-            {:else if proxyMode === 'direct'}
-              <div class="relative overflow-hidden rounded-xl">
-                <div
-                  class="absolute inset-0 bg-linear-to-br from-blue-50 to-cyan-50 dark:from-blue-950/30 dark:to-cyan-950/20"
-                ></div>
-                <div
-                  class="absolute top-0 left-0 right-0 h-0.5 bg-linear-to-r from-blue-500 to-cyan-500"
-                ></div>
-                <div class="relative p-5 border border-blue-200 dark:border-blue-800 rounded-xl">
-                  <div class="flex items-center gap-3">
-                    <div class="p-2 rounded-lg bg-blue-100 dark:bg-blue-900/50">
-                      <Zap size={20} class="text-blue-600 dark:text-blue-400" />
-                    </div>
-                    <Text as="p" color="muted">{I18nService.getMessage('directModeHelp')}</Text>
-                  </div>
-                </div>
-              </div>
-            {:else if proxyMode === 'auto_detect'}
-              <div class="relative overflow-hidden rounded-xl">
-                <div
-                  class="absolute inset-0 bg-linear-to-br from-blue-50 to-indigo-50 dark:from-blue-950/30 dark:to-indigo-950/20"
-                ></div>
-                <div
-                  class="absolute top-0 left-0 right-0 h-0.5 bg-linear-to-r from-blue-500 to-indigo-500"
-                ></div>
-                <div class="relative p-5 border border-blue-200 dark:border-blue-800 rounded-xl">
-                  <div class="flex items-center gap-3">
-                    <div class="p-2 rounded-lg bg-blue-100 dark:bg-blue-900/50">
-                      <Radar size={20} class="text-blue-600 dark:text-blue-400" />
-                    </div>
-                    <Text as="p" color="muted">{I18nService.getMessage('autoDetectModeHelp')}</Text>
-                  </div>
-                </div>
-              </div>
-            {:else if proxyMode === 'pac_script'}
-              <PACScriptSettings
-                bind:pacUrl
-                bind:pacMandatory
-                bind:editorContent
-                bind:updateInterval
-                bind:lastFetched
-                onRefresh={handlePacRefresh}
-              />
-            {:else if proxyMode === 'fixed_servers'}
-              <ManualProxyConfiguration
-                bind:useSharedProxy
-                bind:proxySettings
-                bind:bypassListContent
-              />
-            {/if}
-          </div>
-        {/key}
-      </div>
-
-      <!-- Error Message -->
-      {#if errorMessage}
-        <div
-          class="relative mx-6 mb-4 overflow-hidden rounded-xl"
-          data-error-message
-          role="alert"
-          transition:slide={{ duration: 200 }}
-        >
+        {:else if proxyMode === 'auto_detect'}
           <div
-            class="absolute inset-0 bg-linear-to-r from-red-500/10 to-rose-500/10 dark:from-red-500/5 dark:to-rose-500/5"
-          ></div>
-          <div
-            class="absolute top-0 left-0 right-0 h-0.5 bg-linear-to-r from-red-500 to-rose-500"
-          ></div>
-          <div
-            class="relative flex items-start gap-3 p-4 border border-red-200 dark:border-red-800 rounded-xl"
+            class="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 flex items-center gap-3"
           >
-            <div class="shrink-0 p-1.5 rounded-lg bg-red-100 dark:bg-red-900/30">
-              <svg
-                class="w-4 h-4 text-red-600 dark:text-red-400"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-                aria-hidden="true"
-              >
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-                />
-              </svg>
+            <div
+              class="w-8 h-8 rounded-lg bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0"
+            >
+              <Radar size={16} />
             </div>
-            <Text as="p" size="sm" classes="text-red-700 dark:text-red-300 font-medium">
-              {errorMessage}
+            <Text as="p" size="sm" color="muted">
+              {I18nService.getMessage('autoDetectModeHelp')}
             </Text>
           </div>
-        </div>
-      {/if}
-
-      <!-- Footer with Actions -->
-      <div
-        class="relative px-6 py-4 border-t border-slate-200/50 dark:border-slate-700/50 bg-slate-50/50 dark:bg-slate-800/50"
-      >
-        <div class="flex items-center justify-end gap-3">
-          <Button
-            type="button"
-            onclick={handleClose}
-            color="secondary"
-            classes="px-5"
-            data-testid="modal-cancel-btn"
-          >
-            {I18nService.getMessage('cancel')}
-          </Button>
-
-          <!-- "Save" persists without changing the active proxy (escape hatch
-               for building a proxy you don't want on yet). -->
-          <Button
-            type="submit"
-            onclick={() => (activateOnSave = false)}
-            disabled={isSubmitting}
-            color="secondary"
-            classes="px-5"
-            data-testid="modal-save-btn"
-          >
-            {I18nService.getMessage('save')}
-          </Button>
-
-          <!-- "Save & Turn On" persists then activates (item 11). -->
-          <Button
-            type="submit"
-            onclick={() => (activateOnSave = true)}
-            disabled={isSubmitting}
-            variant="gradient"
-            gradient="blue"
-            classes="px-6"
-            data-testid="modal-save-activate-btn"
-          >
-            {#snippet icon()}
-              {#if isSubmitting}
-                <svg class="w-4 h-4 animate-spin" viewBox="0 0 24 24" aria-hidden="true">
-                  <circle
-                    class="opacity-25"
-                    cx="12"
-                    cy="12"
-                    r="10"
-                    stroke="currentColor"
-                    stroke-width="4"
-                    fill="none"
-                  ></circle>
-                  <path
-                    class="opacity-75"
-                    fill="currentColor"
-                    d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                  ></path>
-                </svg>
-              {:else}
-                <Power size={16} />
-              {/if}
-            {/snippet}
-            {I18nService.getMessage('saveAndTurnOn') || 'Save & Turn On'}
-          </Button>
-        </div>
+        {:else if proxyMode === 'pac_script'}
+          <PACScriptSettings
+            bind:pacUrl
+            bind:pacMandatory
+            bind:editorContent
+            bind:updateInterval
+            bind:lastFetched
+            onRefresh={handlePacRefresh}
+          />
+        {:else if proxyMode === 'fixed_servers'}
+          <ManualProxyConfiguration bind:useSharedProxy bind:proxySettings bind:bypassListContent />
+        {/if}
       </div>
-    </form>
-  </div>
-</div>
+    {/key}
 
-<style lang="postcss">
-@import "tailwindcss" reference;
+    <!-- Error Message -->
+    {#if errorMessage}
+      <div
+        class="flex items-start gap-2.5 p-3.5 rounded-xl bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-800/70"
+        data-error-message
+        role="alert"
+        transition:slide={{ duration: 180 }}
+      >
+        <AlertCircle size={16} class="text-red-600 dark:text-red-400 shrink-0 mt-0.5" />
+        <Text as="p" size="sm" classes="text-red-700 dark:text-red-300 font-medium">
+          {errorMessage}
+        </Text>
+      </div>
+    {/if}
+  </form>
 
-/* Note: Global styles for modal body scroll lock and CodeMirror editor
-     are defined in app.css to avoid Lightning CSS warnings about :global() syntax */
+  {#snippet footer()}
+    <Button type="button" onclick={handleClose} color="ghost" data-testid="modal-cancel-btn">
+      {I18nService.getMessage('cancel')}
+    </Button>
 
-@keyframes scale-in {
-  from {
-    transform: scale(0.95);
-    opacity: 0;
-  }
-  to {
-    transform: scale(1);
-    opacity: 1;
-  }
-}
+    <!-- "Save" persists without changing the active proxy -->
+    <Button
+      type="submit"
+      form="proxy-config-form"
+      onclick={() => (activateOnSave = false)}
+      disabled={isSubmitting}
+      color="secondary"
+      data-testid="modal-save-btn"
+    >
+      {I18nService.getMessage('save')}
+    </Button>
 
-.animate-scale-in {
-  animation: scale-in 0.2s ease-out;
-}
-</style>
+    <!-- "Save & Turn On" persists then activates -->
+    <Button
+      type="submit"
+      form="proxy-config-form"
+      onclick={() => (activateOnSave = true)}
+      disabled={isSubmitting}
+      color="primary"
+      data-testid="modal-save-activate-btn"
+    >
+      {#snippet icon()}
+        {#if isSubmitting}
+          <svg class="w-4 h-4 animate-spin" viewBox="0 0 24 24" aria-hidden="true">
+            <circle
+              class="opacity-25"
+              cx="12"
+              cy="12"
+              r="10"
+              stroke="currentColor"
+              stroke-width="4"
+              fill="none"
+            ></circle>
+            <path
+              class="opacity-75"
+              fill="currentColor"
+              d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+            ></path>
+          </svg>
+        {:else}
+          <Power size={15} />
+        {/if}
+      {/snippet}
+      {I18nService.getMessage('saveAndTurnOn') || 'Save & Turn On'}
+    </Button>
+  {/snippet}
+</Modal>

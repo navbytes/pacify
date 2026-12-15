@@ -73,160 +73,152 @@ async function confirmRestore() {
 }
 </script>
 
-<div class="space-y-3">
-  <!-- Group 1: Local Backup -->
-  <div
-    class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/50 divide-y divide-slate-200 dark:divide-slate-700 overflow-hidden"
-  >
-    <!-- Group label -->
-    <div class="px-4 py-2.5 bg-slate-50 dark:bg-slate-800 flex items-center gap-2">
-      <HardDrive size={14} class="text-slate-400 dark:text-slate-500 shrink-0" />
-      <Text
-        size="xs"
-        weight="semibold"
-        classes="text-slate-500 dark:text-slate-400 uppercase tracking-wide"
-      >
-        {I18nService.getMessage('localBackup')}
-      </Text>
-    </div>
-
-    <!-- Backup row -->
-    <div class="flex items-center gap-4 px-4 py-3.5">
-      <div class="flex items-center gap-3 flex-1 min-w-0">
-        <div class="p-2 rounded-lg bg-blue-50 dark:bg-blue-900/30 shrink-0">
-          <Download size={16} class="text-blue-600 dark:text-blue-400" />
-        </div>
-        <div class="min-w-0">
-          <p class="text-sm font-medium text-slate-800 dark:text-slate-200 leading-snug">
-            {I18nService.getMessage('backupSettings')}
-          </p>
-          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">
-            {I18nService.getMessage('backupDescription')}
-          </p>
-        </div>
-      </div>
-      <Button
-        color="secondary"
-        onclick={handleBackup}
-        aria-label="Backup all proxy configurations and settings"
-        data-testid="backup-btn"
-      >
-        {#snippet icon()}
-          <Download size={14} />
-        {/snippet}
-        {I18nService.getMessage('save')}
-      </Button>
-    </div>
-
-    <!-- Restore row -->
-    <div class="flex items-center gap-4 px-4 py-3.5">
-      <div class="flex items-center gap-3 flex-1 min-w-0">
-        <div class="p-2 rounded-lg bg-blue-50 dark:bg-blue-900/30 shrink-0">
-          <Upload size={16} class="text-blue-600 dark:text-blue-400" />
-        </div>
-        <div class="min-w-0">
-          <p class="text-sm font-medium text-slate-800 dark:text-slate-200 leading-snug">
-            {I18nService.getMessage('restoreSettings')}
-          </p>
-          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">
-            {I18nService.getMessage('restoreDescription')}
-          </p>
-        </div>
-      </div>
-      <Button
-        color="secondary"
-        onclick={triggerFileInput}
-        aria-label="Upload backup file to restore configurations"
-        data-testid="restore-btn"
-      >
-        {#snippet icon()}
-          <Upload size={14} />
-        {/snippet}
-        {I18nService.getMessage('loadAction')}
-      </Button>
-      <input
-        bind:this={fileInputElement}
-        type="file"
-        accept=".json"
-        onchange={handleFileSelected}
-        class="hidden"
-        aria-label="Upload backup file to restore configurations"
-        data-testid="restore-file-input"
-      >
-    </div>
+<div
+  class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 divide-y divide-slate-200 dark:divide-slate-800 shadow-xs overflow-hidden"
+>
+  <!-- Group 1 label: Local Backup -->
+  <div class="px-4 py-2 bg-slate-50 dark:bg-slate-800/60 flex items-center gap-2">
+    <HardDrive size={13} class="text-slate-400 dark:text-slate-500 shrink-0" />
+    <Text
+      size="xs"
+      weight="semibold"
+      classes="text-slate-500 dark:text-slate-400 uppercase tracking-wider"
+    >
+      {I18nService.getMessage('localBackup')}
+    </Text>
   </div>
 
-  <!-- Group 2: Import & Export -->
-  <div
-    class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/50 divide-y divide-slate-200 dark:divide-slate-700 overflow-hidden"
-  >
-    <!-- Group label -->
-    <div class="px-4 py-2.5 bg-slate-50 dark:bg-slate-800 flex items-center gap-2">
-      <RefreshCw size={14} class="text-slate-400 dark:text-slate-500 shrink-0" />
-      <Text
-        size="xs"
-        weight="semibold"
-        classes="text-slate-500 dark:text-slate-400 uppercase tracking-wide"
+  <!-- Backup row -->
+  <div class="flex items-center gap-4 px-4 py-3.5">
+    <div class="flex items-center gap-3 flex-1 min-w-0">
+      <div
+        class="w-8 h-8 rounded-lg bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0"
       >
-        {I18nService.getMessage('importAndExport')}
-      </Text>
-    </div>
-
-    <!-- Import row -->
-    <div class="flex items-center gap-4 px-4 py-3.5">
-      <div class="flex items-center gap-3 flex-1 min-w-0">
-        <div class="p-2 rounded-lg bg-emerald-50 dark:bg-emerald-900/30 shrink-0">
-          <Download size={16} class="text-emerald-600 dark:text-emerald-400" />
-        </div>
-        <div class="min-w-0">
-          <p class="text-sm font-medium text-slate-800 dark:text-slate-200 leading-snug">
-            {I18nService.getMessage('importSettings')}
-          </p>
-          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">
-            {I18nService.getMessage('importDescription')}
-          </p>
-        </div>
+        <Download size={15} />
       </div>
-      <Button
-        color="secondary"
-        onclick={() => (showImport = true)}
-        aria-label="Import proxy configurations from another extension"
-        data-testid="import-btn"
-      >
-        {#snippet icon()}
-          <Download size={14} />
-        {/snippet}
-        {I18nService.getMessage('importAction')}
-      </Button>
-    </div>
-
-    <!-- Export row -->
-    <div class="flex items-center gap-4 px-4 py-3.5">
-      <div class="flex items-center gap-3 flex-1 min-w-0">
-        <div class="p-2 rounded-lg bg-emerald-50 dark:bg-emerald-900/30 shrink-0">
-          <Upload size={16} class="text-emerald-600 dark:text-emerald-400" />
-        </div>
-        <div class="min-w-0">
-          <p class="text-sm font-medium text-slate-800 dark:text-slate-200 leading-snug">
-            {I18nService.getMessage('exportSettings')}
-          </p>
-          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">
-            {I18nService.getMessage('exportDescription')}
-          </p>
-        </div>
+      <div class="min-w-0">
+        <p class="text-sm font-medium text-slate-900 dark:text-slate-100 leading-snug">
+          {I18nService.getMessage('backupSettings')}
+        </p>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">
+          {I18nService.getMessage('backupDescription')}
+        </p>
       </div>
-      <Button
-        color="secondary"
-        onclick={() => (showExport = true)}
-        aria-label="Export proxy configurations to other formats"
-        data-testid="export-btn"
-      >
-        {#snippet icon()}
-          <Upload size={14} />
-        {/snippet}
-        {I18nService.getMessage('export')}
-      </Button>
     </div>
+    <Button
+      color="secondary"
+      size="sm"
+      onclick={handleBackup}
+      aria-label="Backup all proxy configurations and settings"
+      data-testid="backup-btn"
+    >
+      {I18nService.getMessage('save')}
+    </Button>
+  </div>
+
+  <!-- Restore row -->
+  <div class="flex items-center gap-4 px-4 py-3.5">
+    <div class="flex items-center gap-3 flex-1 min-w-0">
+      <div
+        class="w-8 h-8 rounded-lg bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0"
+      >
+        <RefreshCw size={15} />
+      </div>
+      <div class="min-w-0">
+        <p class="text-sm font-medium text-slate-900 dark:text-slate-100 leading-snug">
+          {I18nService.getMessage('restoreSettings')}
+        </p>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">
+          {I18nService.getMessage('restoreDescription')}
+        </p>
+      </div>
+    </div>
+    <Button
+      color="secondary"
+      size="sm"
+      onclick={triggerFileInput}
+      aria-label="Upload backup file to restore configurations"
+      data-testid="restore-btn"
+    >
+      {I18nService.getMessage('loadAction')}
+    </Button>
+    <input
+      bind:this={fileInputElement}
+      type="file"
+      accept=".json"
+      onchange={handleFileSelected}
+      class="hidden"
+      aria-label="Upload backup file to restore configurations"
+      data-testid="restore-file-input"
+    >
+  </div>
+
+  <!-- Group 2 label: Import & Export -->
+  <div class="px-4 py-2 bg-slate-50 dark:bg-slate-800/60 flex items-center gap-2">
+    <RefreshCw size={13} class="text-slate-400 dark:text-slate-500 shrink-0" />
+    <Text
+      size="xs"
+      weight="semibold"
+      classes="text-slate-500 dark:text-slate-400 uppercase tracking-wider"
+    >
+      {I18nService.getMessage('importAndExport')}
+    </Text>
+  </div>
+
+  <!-- Import row -->
+  <div class="flex items-center gap-4 px-4 py-3.5">
+    <div class="flex items-center gap-3 flex-1 min-w-0">
+      <div
+        class="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0"
+      >
+        <Upload size={15} />
+      </div>
+      <div class="min-w-0">
+        <p class="text-sm font-medium text-slate-900 dark:text-slate-100 leading-snug">
+          {I18nService.getMessage('importSettings')}
+        </p>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">
+          {I18nService.getMessage('importDescription')}
+        </p>
+      </div>
+    </div>
+    <Button
+      color="secondary"
+      size="sm"
+      onclick={() => (showImport = true)}
+      aria-label="Import proxy configurations from another extension"
+      data-testid="import-btn"
+    >
+      {I18nService.getMessage('importAction')}
+    </Button>
+  </div>
+
+  <!-- Export row -->
+  <div class="flex items-center gap-4 px-4 py-3.5">
+    <div class="flex items-center gap-3 flex-1 min-w-0">
+      <div
+        class="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0"
+      >
+        <Download size={15} />
+      </div>
+      <div class="min-w-0">
+        <p class="text-sm font-medium text-slate-900 dark:text-slate-100 leading-snug">
+          {I18nService.getMessage('exportSettings')}
+        </p>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">
+          {I18nService.getMessage('exportDescription')}
+        </p>
+      </div>
+    </div>
+    <Button
+      color="secondary"
+      size="sm"
+      onclick={() => (showExport = true)}
+      aria-label="Export proxy configurations to other formats"
+      data-testid="export-btn"
+    >
+      {I18nService.getMessage('export')}
+    </Button>
   </div>
 </div>
 

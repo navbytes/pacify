@@ -14,7 +14,7 @@ import {
   Zap,
 } from '@/utils/icons'
 import { modalFocus } from '@/utils/modalFocus'
-import { colors, transitions } from '@/utils/theme'
+import { colors } from '@/utils/theme'
 import Button from '../Button.svelte'
 import Text from '../Text.svelte'
 
@@ -196,100 +196,65 @@ const isFirstStep = $derived(currentStep === 0)
       use:modalFocus
       tabindex="-1"
       class={cn(
-        modalVariants.content({ size: 'lg' }),
+        modalVariants.content({ size: 'md' }),
         'mx-4 animate-scale-in overflow-hidden'
       )}
     >
-      <!-- Progress bar -->
-      <div class="absolute top-0 left-0 right-0 h-1 bg-slate-200 dark:bg-slate-700">
-        <div
-          class={cn(
-            'h-full bg-gradient-to-r from-blue-500 to-indigo-500',
-            transitions.normal
-          )}
-          style="width: {((currentStep + 1) / steps.length) * 100}%"
-        ></div>
-      </div>
-
       <!-- Content -->
-      <div class="p-8 pt-10">
+      <div class="p-7">
         <!-- Icon -->
-        <div class={cn(flexPatterns.center, 'mb-6')}>
+        <div class={cn(flexPatterns.center, 'mb-5')}>
           <div
-            class={cn(
-              'relative p-5 rounded-2xl',
-              'bg-gradient-to-br from-blue-500/10 to-indigo-500/10',
-              'dark:from-blue-500/20 dark:to-indigo-500/20'
-            )}
+            class="w-14 h-14 rounded-2xl bg-blue-50 dark:bg-blue-950/50 border border-blue-100 dark:border-blue-900/50 flex items-center justify-center"
           >
-            <div
-              class="absolute inset-0 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-500 opacity-20 blur-xl"
-            ></div>
-            <StepIcon
-              size={48}
-              class="relative text-blue-600 dark:text-blue-400"
-              strokeWidth={1.5}
-            />
+            <StepIcon size={28} class="text-blue-600 dark:text-blue-400" strokeWidth={1.75} />
           </div>
         </div>
 
         <!-- Title & Description -->
-        <div class="text-center mb-8">
+        <div class="text-center mb-6">
           <h2
             id="onboarding-title"
-            class={cn(
-              'text-2xl font-bold mb-3',
-              'bg-gradient-to-r from-slate-900 via-blue-800 to-indigo-800',
-              'dark:from-slate-100 dark:via-blue-200 dark:to-indigo-200',
-              'bg-clip-text text-transparent'
-            )}
+            class="text-xl font-bold tracking-tight text-slate-900 dark:text-slate-50 mb-2"
           >
             {getMessage(step.titleKey, step.titleFallback)}
           </h2>
-          <Text as="p" color="muted" size="lg">
+          <Text as="p" color="muted" size="sm">
             {getMessage(step.descriptionKey, step.descriptionFallback)}
           </Text>
         </div>
 
         <!-- Features list (if applicable) -->
         {#if step.features}
-          <div class="space-y-4 mb-8">
+          <div class="space-y-2.5 mb-6">
             {#each step.features as feature}
               <div
-                class={cn(
-                  'flex items-start gap-4 p-4 rounded-xl',
-                  'bg-slate-50 dark:bg-slate-800/50',
-                  'border border-slate-200 dark:border-slate-700'
-                )}
+                class="flex items-start gap-3 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800"
               >
                 {#if feature.icon}
                   {@const FeatureIcon = feature.icon}
                   <div
-                    class={cn(
-                      'shrink-0 p-2.5 rounded-lg',
-                      'bg-gradient-to-br from-blue-500/10 to-indigo-500/10',
-                      'dark:from-blue-500/20 dark:to-indigo-500/20'
-                    )}
+                    class="shrink-0 w-8 h-8 rounded-lg bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 flex items-center justify-center"
                   >
-                    <FeatureIcon size={20} class="text-blue-600 dark:text-blue-400" />
+                    <FeatureIcon size={16} />
                   </div>
                 {:else if feature.shortcut}
-                  <div
+                  <kbd
                     class={cn(
-                      'shrink-0 px-3 py-1.5 rounded-lg font-mono text-sm font-semibold',
-                      'bg-slate-200 dark:bg-slate-700',
+                      'shrink-0 px-2 py-1 rounded-md font-mono text-xs font-semibold',
+                      'bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700',
                       colors.text.default
                     )}
                   >
                     {feature.shortcut}
-                  </div>
+                  </kbd>
                 {/if}
                 <div>
-                  <Text as="p" weight="semibold" classes="mb-0.5">
+                  <Text as="p" size="sm" weight="semibold" classes="mb-0.5">
                     {getMessage(feature.titleKey, feature.titleFallback)}
                   </Text>
                   {#if feature.descKey}
-                    <Text as="p" color="muted" size="sm">
+                    <Text as="p" color="muted" size="xs">
                       {getMessage(feature.descKey, feature.descFallback ?? '')}
                     </Text>
                   {/if}
@@ -301,15 +266,10 @@ const isFirstStep = $derived(currentStep === 0)
 
         <!-- Migration step CTA -->
         {#if step.id === 'migrate' && onImport}
-          <div class={cn(flexPatterns.center, 'mb-8')}>
-            <Button
-              color="primary"
-              size="lg"
-              onclick={handleImport}
-              data-testid="onboarding-migrate-btn"
-            >
+          <div class={cn(flexPatterns.center, 'mb-6')}>
+            <Button color="primary" onclick={handleImport} data-testid="onboarding-migrate-btn">
               {#snippet icon()}
-                <Download size={20} />
+                <Download size={16} />
               {/snippet}
               {getMessage('onboardingImportSetup', 'Import my setup')}
             </Button>
@@ -318,25 +278,30 @@ const isFirstStep = $derived(currentStep === 0)
 
         <!-- Get Started actions (last step) -->
         {#if isLastStep}
-          <div class={cn(flexPatterns.center, 'gap-4 mb-4')}>
-            <Button color="primary" size="lg" onclick={handleCreateProxy}>
+          <div class={cn(flexPatterns.center, 'gap-3 mb-3')}>
+            <Button color="primary" onclick={handleCreateProxy}>
               {#snippet icon()}
-                <Cable size={20} />
+                <Cable size={16} />
               {/snippet}
               {getMessage('onboardingCreateFirstProxy', 'Create First Proxy')}
             </Button>
-            <Button color="secondary" size="lg" onclick={handleComplete}>
+            <Button color="secondary" onclick={handleComplete}>
               {#snippet icon()}
-                <Settings size={20} />
+                <Settings size={16} />
               {/snippet}
               {getMessage('onboardingExploreSettings', 'Explore Settings')}
             </Button>
           </div>
           {#if onImport}
-            <div class={cn(flexPatterns.center, 'mb-8')}>
-              <Button color="ghost" onclick={handleImport} data-testid="onboarding-import-btn">
+            <div class={cn(flexPatterns.center, 'mb-6')}>
+              <Button
+                color="ghost"
+                size="sm"
+                onclick={handleImport}
+                data-testid="onboarding-import-btn"
+              >
                 {#snippet icon()}
-                  <Download size={18} />
+                  <Download size={14} />
                 {/snippet}
                 {getMessage('onboardingImport', 'Coming from another proxy manager? Import your setup')}
               </Button>
@@ -350,10 +315,10 @@ const isFirstStep = $derived(currentStep === 0)
             <button
               type="button"
               class={cn(
-                'w-2.5 h-2.5 rounded-full transition-all duration-200',
+                'h-2 rounded-full transition-all duration-150 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2',
                 index === currentStep
-                  ? 'bg-blue-500 w-8'
-                  : 'bg-slate-300 dark:bg-slate-600 hover:bg-slate-400 dark:hover:bg-slate-500'
+                  ? 'bg-blue-600 dark:bg-blue-500 w-6'
+                  : 'bg-slate-300 dark:bg-slate-700 hover:bg-slate-400 dark:hover:bg-slate-600 w-2'
               )}
               onclick={() => (currentStep = index)}
               aria-label={`Go to step ${index + 1}`}
@@ -374,8 +339,6 @@ const isFirstStep = $derived(currentStep === 0)
 
           {#if !isLastStep}
             <div class={cn(flexPatterns.center, 'gap-2')}>
-              <!-- Let users bail early; on the last step the primary actions
-                   above already complete the tour, so no "Skip" is needed. -->
               <Button color="ghost" onclick={handleComplete}>
                 {getMessage('skipTour', 'Skip tour')}
               </Button>
@@ -387,20 +350,3 @@ const isFirstStep = $derived(currentStep === 0)
     </div>
   </div>
 {/if}
-
-<style>
-@keyframes scale-in {
-  from {
-    transform: scale(0.95);
-    opacity: 0;
-  }
-  to {
-    transform: scale(1);
-    opacity: 1;
-  }
-}
-
-.animate-scale-in {
-  animation: scale-in 0.3s ease-out;
-}
-</style>

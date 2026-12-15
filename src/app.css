@@ -22,6 +22,7 @@
   --color-slate-700: #334155;
   --color-slate-800: #1e293b;
   --color-slate-900: #0f172a;
+  --color-slate-950: #020617;
 
   /* Ensure white is pure white */
   --color-white: #ffffff;
@@ -41,12 +42,14 @@
   body {
     background-color: var(--color-slate-50);
     color: var(--color-slate-900);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
-  /* Class-based dark mode instead of media query */
+  /* Class-based dark mode instead of media query — deep canvas so slate-900 cards separate crisply */
   .dark body {
-    background-color: #0f172a; /* Slate-900 - darkest bluish background */
-    color: #f1f5f9; /* Slate-100 - light bluish text */
+    background-color: #0b1120;
+    color: #f8fafc;
   }
 }
 
@@ -82,29 +85,25 @@
 
   /* Focus utilities */
   .focus-ring {
-    outline: none;
-    ring: 2px;
-    ring-offset: 2px;
+    @apply focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2;
   }
 
   .focus-ring-primary {
-    outline: none;
-    ring: 2px;
-    ring-offset: 2px;
-    ring-color: theme(colors.blue.500);
+    @apply focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2;
   }
 
   /* Animation utilities */
   .animate-fadeIn {
-    animation: fadeIn 200ms ease-out;
+    animation: fadeIn 180ms ease-out;
   }
 
   .animate-slideUp {
-    animation: slideUp 200ms ease-out;
+    animation: slideUp 180ms ease-out;
   }
 
-  .animate-scaleIn {
-    animation: scaleIn 200ms ease-out;
+  .animate-scaleIn,
+  .animate-scale-in {
+    animation: scaleIn 160ms ease-out;
   }
 
   @keyframes fadeIn {
@@ -129,7 +128,7 @@
 
   @keyframes scaleIn {
     from {
-      transform: scale(0.95);
+      transform: scale(0.97);
       opacity: 0;
     }
     to {
@@ -146,22 +145,22 @@
 
   /* Class-based dark mode for surface */
   .dark .surface {
-    background-color: var(--color-slate-800);
-    border-color: var(--color-slate-700);
+    background-color: var(--color-slate-900);
+    border-color: var(--color-slate-800);
   }
 
   .surface-elevated {
     background-color: white;
     border: 1px solid var(--color-slate-200);
     box-shadow:
-      0 4px 6px -1px rgb(0 0 0 / 0.1),
-      0 2px 4px -2px rgb(0 0 0 / 0.1);
+      0 1px 3px 0 rgb(15 23 42 / 0.06),
+      0 1px 2px -1px rgb(15 23 42 / 0.04);
   }
 
   /* Class-based dark mode for surface-elevated */
   .dark .surface-elevated {
-    background-color: var(--color-slate-800);
-    border-color: var(--color-slate-700);
+    background-color: var(--color-slate-900);
+    border-color: var(--color-slate-800);
   }
 }
 
@@ -196,39 +195,13 @@
 }
 
 /* Tab Component Variant Styles (Buttons) */
-[data-variant='buttons'] .tab-button {
-  @apply border-0 rounded-md mx-0 px-4 py-2;
-  @apply bg-transparent text-slate-700;
-  @apply hover:bg-slate-200/50 transition-all duration-150;
-}
-
-.dark [data-variant='buttons'] .tab-button {
-  @apply text-slate-300 hover:bg-slate-700/50;
-}
-
-[data-variant='buttons'] .tab-button.active {
-  @apply bg-white text-blue-600 shadow-sm;
-}
-
-.dark [data-variant='buttons'] .tab-button.active {
-  @apply bg-slate-700 text-blue-400;
-}
-
-[data-variant='buttons'] .tab-button.active .tab-icon {
-  @apply text-blue-600;
-}
-
-.dark [data-variant='buttons'] .tab-button.active .tab-icon {
-  @apply text-blue-400;
-}
-
 [data-variant='buttons'] .tab-list {
-  @apply border-b-0 gap-1;
-  @apply bg-slate-100 p-1 rounded-lg inline-flex;
+  @apply gap-1 p-1 rounded-lg inline-flex;
+  @apply bg-slate-100 border border-slate-200;
 }
 
 .dark [data-variant='buttons'] .tab-list {
-  @apply bg-slate-800/50;
+  @apply bg-slate-800/80 border-slate-800;
 }
 
 /* Tab List Scrollbar Styles */

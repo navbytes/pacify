@@ -26,6 +26,6 @@ async function handleThemeChange(theme: string) {
   value={currentTheme}
   onchange={handleThemeChange}
   size="sm"
-  variant="pills"
+  variant="default"
   aria-label="Theme selector"
 />

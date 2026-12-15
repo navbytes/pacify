@@ -71,7 +71,7 @@ export const badgePatterns = {
  * Button variants with type-safe props
  */
 export const buttonVariants = tv({
-  base: 'inline-flex items-center gap-2 font-medium transition-all duration-150 cursor-pointer active:scale-95 focus:outline-none focus-visible:ring-4 focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed',
+  base: 'inline-flex items-center justify-center gap-2 font-medium transition-colors duration-150 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap',
   variants: {
     intent: {
       primary: '',
@@ -86,9 +86,9 @@ export const buttonVariants = tv({
       minimal: '',
     },
     size: {
-      sm: `py-2 px-3 text-sm min-h-11 ${radius.xl}`,
-      md: `py-2.5 px-4 min-h-11 ${radius.xl}`,
-      lg: `py-3 px-6 text-lg min-h-11 ${radius.xl}`,
+      sm: `h-8 px-3 text-xs ${radius.lg}`,
+      md: `h-9 px-3.5 text-sm ${radius.lg}`,
+      lg: `h-10 px-5 text-sm ${radius.lg}`,
     },
     fullWidth: {
       true: 'w-full',
@@ -102,9 +102,9 @@ export const buttonVariants = tv({
       variant: 'solid',
       class: cn(
         'bg-blue-600 text-white hover:bg-blue-700',
-        'dark:bg-blue-700 dark:hover:bg-blue-800',
-        'focus-visible:ring-blue-300 dark:focus-visible:ring-blue-400/50',
-        'shadow hover:shadow-md'
+        'dark:bg-blue-600 dark:hover:bg-blue-500',
+        'focus-visible:ring-blue-500',
+        'shadow-xs'
       ),
     },
     // Minimal Primary
@@ -112,21 +112,20 @@ export const buttonVariants = tv({
       intent: 'primary',
       variant: 'minimal',
       class: cn(
-        'justify-center text-blue-600 hover:text-blue-700',
-        'hover:bg-blue-100 border border-transparent hover:border-blue-200',
-        'dark:text-blue-400 dark:hover:text-blue-300',
-        'dark:hover:bg-blue-950/20 dark:hover:border-blue-800'
+        'text-blue-600 hover:text-blue-700 hover:bg-blue-50',
+        'dark:text-blue-400 dark:hover:text-blue-300 dark:hover:bg-blue-950/40',
+        'focus-visible:ring-blue-500'
       ),
     },
-    // Solid Secondary
+    // Solid Secondary (crisp bordered neutral surface)
     {
       intent: 'secondary',
       variant: 'solid',
       class: cn(
-        'bg-slate-200 text-black hover:bg-slate-300',
-        'dark:text-white dark:bg-slate-700 dark:hover:bg-slate-800',
-        'focus-visible:ring-slate-300',
-        'shadow hover:shadow-md'
+        'bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 hover:text-slate-900',
+        'dark:bg-slate-800 dark:text-slate-200 dark:border-slate-700 dark:hover:bg-slate-700/80 dark:hover:text-white',
+        'focus-visible:ring-slate-400',
+        'shadow-xs'
       ),
     },
     // Minimal Secondary
@@ -134,10 +133,9 @@ export const buttonVariants = tv({
       intent: 'secondary',
       variant: 'minimal',
       class: cn(
-        'justify-center text-slate-700 hover:text-slate-900',
-        'hover:bg-slate-200 border border-transparent hover:border-slate-300',
-        'dark:text-slate-300 dark:hover:text-slate-200',
-        'dark:hover:bg-slate-800 dark:hover:border-slate-700'
+        'text-slate-600 hover:text-slate-900 hover:bg-slate-100',
+        'dark:text-slate-400 dark:hover:text-slate-100 dark:hover:bg-slate-800',
+        'focus-visible:ring-slate-400'
       ),
     },
     // Solid Success
@@ -145,10 +143,10 @@ export const buttonVariants = tv({
       intent: 'success',
       variant: 'solid',
       class: cn(
-        'bg-green-500 text-white hover:bg-green-600',
-        'dark:bg-green-700 dark:hover:bg-green-800',
-        'focus-visible:ring-green-300',
-        'shadow hover:shadow-md'
+        'bg-emerald-600 text-white hover:bg-emerald-700',
+        'dark:bg-emerald-600 dark:hover:bg-emerald-500',
+        'focus-visible:ring-emerald-500',
+        'shadow-xs'
       ),
     },
     // Minimal Success
@@ -156,10 +154,9 @@ export const buttonVariants = tv({
       intent: 'success',
       variant: 'minimal',
       class: cn(
-        'justify-center text-green-600 hover:text-green-700',
-        'hover:bg-green-100 border border-transparent hover:border-green-200',
-        'dark:text-green-400 dark:hover:text-green-300',
-        'dark:hover:bg-green-950/20 dark:hover:border-green-800'
+        'text-emerald-700 hover:text-emerald-800 hover:bg-emerald-50',
+        'dark:text-emerald-400 dark:hover:text-emerald-300 dark:hover:bg-emerald-950/40',
+        'focus-visible:ring-emerald-500'
       ),
     },
     // Solid Error
@@ -167,10 +164,10 @@ export const buttonVariants = tv({
       intent: 'error',
       variant: 'solid',
       class: cn(
-        'bg-red-500 text-white hover:bg-red-600',
-        'dark:bg-red-700 dark:hover:bg-red-800',
-        'focus-visible:ring-red-300',
-        'shadow hover:shadow-md'
+        'bg-red-600 text-white hover:bg-red-700',
+        'dark:bg-red-600 dark:hover:bg-red-500',
+        'focus-visible:ring-red-500',
+        'shadow-xs'
       ),
     },
     // Minimal Error
@@ -178,10 +175,9 @@ export const buttonVariants = tv({
       intent: 'error',
       variant: 'minimal',
       class: cn(
-        'justify-center text-red-600 hover:text-red-700',
-        'hover:bg-red-100 border border-transparent hover:border-red-200',
-        'dark:text-red-400 dark:hover:text-red-300',
-        'dark:hover:bg-red-950/20 dark:hover:border-red-800'
+        'text-red-600 hover:text-red-700 hover:bg-red-50',
+        'dark:text-red-400 dark:hover:text-red-300 dark:hover:bg-red-950/40',
+        'focus-visible:ring-red-500'
       ),
     },
     // Solid Info
@@ -189,10 +185,10 @@ export const buttonVariants = tv({
       intent: 'info',
       variant: 'solid',
       class: cn(
-        'bg-indigo-500 text-white hover:bg-indigo-600',
-        'dark:bg-indigo-700 dark:hover:bg-indigo-800',
-        'focus-visible:ring-indigo-300',
-        'shadow hover:shadow-md'
+        'bg-blue-600 text-white hover:bg-blue-700',
+        'dark:bg-blue-600 dark:hover:bg-blue-500',
+        'focus-visible:ring-blue-500',
+        'shadow-xs'
       ),
     },
     // Minimal Info
@@ -200,19 +196,17 @@ export const buttonVariants = tv({
       intent: 'info',
       variant: 'minimal',
       class: cn(
-        'justify-center text-indigo-600 hover:text-indigo-700',
-        'hover:bg-indigo-100 border border-transparent hover:border-indigo-200',
-        'dark:text-indigo-400 dark:hover:text-indigo-300',
-        'dark:hover:bg-indigo-950/20 dark:hover:border-indigo-800'
+        'text-blue-600 hover:text-blue-700 hover:bg-blue-50',
+        'dark:text-blue-400 dark:hover:text-blue-300 dark:hover:bg-blue-950/40',
+        'focus-visible:ring-blue-500'
       ),
     },
     // Ghost (transparent background)
     {
       intent: 'ghost',
       class: cn(
-        'bg-transparent justify-center',
-        colors.interactive.hover,
-        colors.text.default,
+        'bg-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-100',
+        'dark:text-slate-300 dark:hover:text-white dark:hover:bg-slate-800',
         'focus-visible:ring-blue-500'
       ),
     },
@@ -230,17 +224,17 @@ export const buttonVariants = tv({
  * Supports text inputs, textareas, and select elements
  */
 export const inputVariants = tv({
-  base: `w-full border ${transitions.colors} placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed disabled:bg-slate-50 dark:disabled:bg-slate-900`,
+  base: `w-full border ${transitions.colors} placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 disabled:opacity-50 disabled:cursor-not-allowed disabled:bg-slate-50 dark:disabled:bg-slate-900`,
   variants: {
     state: {
-      default: `${colors.background.default} ${colors.border.default} ${colors.text.default} focus:ring-blue-500 focus:border-blue-500`,
-      error: `${colors.background.default} ${colors.danger.border} ${colors.text.default} focus:ring-red-500 focus:border-red-500`,
-      success: `${colors.background.default} ${colors.success.border} ${colors.text.default} focus:ring-green-500 focus:border-green-500`,
+      default: `${colors.background.default} ${colors.border.strong} ${colors.text.default} focus:ring-blue-500/20 focus:border-blue-500 dark:focus:border-blue-400`,
+      error: `${colors.background.default} border-red-400 dark:border-red-500 ${colors.text.default} focus:ring-red-500/20 focus:border-red-500`,
+      success: `${colors.background.default} border-emerald-400 dark:border-emerald-500 ${colors.text.default} focus:ring-emerald-500/20 focus:border-emerald-500`,
     },
     size: {
-      sm: `px-2 py-1.5 text-sm ${radius.md}`,
-      md: `px-3 py-2 text-base ${radius.md}`,
-      lg: `px-4 py-3 text-lg ${radius.lg}`,
+      sm: `px-2.5 py-1.5 text-xs ${radius.lg}`,
+      md: `px-3 py-2 text-sm ${radius.lg}`,
+      lg: `px-3.5 py-2.5 text-base ${radius.lg}`,
     },
     fullWidth: {
       true: 'w-full',
@@ -258,15 +252,16 @@ export const inputVariants = tv({
  * Toast/Notification variants with type-safe props
  */
 export const toastVariants = tv({
-  base: `flex items-start gap-2 p-4 ${radius.lg} border-l-4 ${shadows.lg} backdrop-blur-sm ${transitions.normal}`,
+  base: `flex items-start gap-2.5 p-3.5 ${radius.xl} border ${shadows.lg} backdrop-blur-sm ${transitions.normal}`,
   variants: {
     intent: {
       success:
-        'bg-green-50 dark:bg-green-900/20 border-green-500 text-green-800 dark:text-green-200',
-      error: 'bg-red-50 dark:bg-red-900/20 border-red-500 text-red-800 dark:text-red-200',
+        'bg-white dark:bg-slate-900 border-emerald-200 dark:border-emerald-800/70 text-emerald-800 dark:text-emerald-200',
+      error:
+        'bg-white dark:bg-slate-900 border-red-200 dark:border-red-800/70 text-red-800 dark:text-red-200',
       warning:
-        'bg-yellow-50 dark:bg-yellow-900/20 border-yellow-500 text-yellow-800 dark:text-yellow-200',
-      info: 'bg-blue-50 dark:bg-blue-900/20 border-blue-500 text-blue-800 dark:text-blue-200',
+        'bg-white dark:bg-slate-900 border-amber-200 dark:border-amber-800/70 text-amber-800 dark:text-amber-200',
+      info: 'bg-white dark:bg-slate-900 border-blue-200 dark:border-blue-800/70 text-blue-800 dark:text-blue-200',
     },
   },
   defaultVariants: {
@@ -279,7 +274,7 @@ export const toastVariants = tv({
  */
 export const modalVariants = {
   overlay: tv({
-    base: `fixed inset-0 z-50 backdrop-blur-sm ${transitions.opacity}`,
+    base: `fixed inset-0 z-50 backdrop-blur-[2px] ${transitions.opacity}`,
     variants: {
       variant: {
         default: 'bg-black/50 dark:bg-black/70',
@@ -292,13 +287,13 @@ export const modalVariants = {
     },
   }),
   content: tv({
-    base: `relative w-full max-w-lg ${radius.lg} ${colors.background.elevated} ${colors.border.default} border ${shadows.xl} ${transitions.normal}`,
+    base: `relative w-full max-w-lg rounded-2xl ${colors.background.elevated} border ${colors.border.strong} shadow-2xl ${transitions.normal}`,
     variants: {
       size: {
         sm: 'max-w-md',
         md: 'max-w-lg',
         lg: 'max-w-2xl',
-        xl: 'max-w-4xl',
+        xl: 'max-w-3xl',
         full: 'max-w-full mx-4',
       },
     },
@@ -307,13 +302,13 @@ export const modalVariants = {
     },
   }),
   header: tv({
-    base: `flex items-center justify-between p-6 pb-4 border-b ${colors.border.default}`,
+    base: `flex items-center justify-between gap-4 px-6 py-4 border-b ${colors.border.default}`,
   }),
   body: tv({
-    base: 'p-6',
+    base: 'px-6 py-5',
   }),
   footer: tv({
-    base: `flex items-center justify-end gap-3 p-6 pt-4 border-t ${colors.border.default}`,
+    base: `flex items-center justify-end gap-2 px-6 py-3.5 border-t ${colors.border.default} bg-slate-50/70 dark:bg-slate-900/60`,
   }),
 }
 
@@ -321,12 +316,12 @@ export const modalVariants = {
  * Tab component variants with type-safe props
  */
 export const tabVariants = tv({
-  base: 'group relative flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium transition-all duration-200 whitespace-nowrap cursor-pointer rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1 min-h-[40px]',
+  base: 'group relative flex items-center justify-center gap-2 px-3.5 py-1.5 text-sm font-medium transition-colors duration-150 whitespace-nowrap cursor-pointer rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1 h-8',
   variants: {
     active: {
-      true: 'text-slate-900 dark:text-white bg-white dark:bg-slate-700 shadow-sm',
+      true: 'text-slate-900 dark:text-white bg-white dark:bg-slate-900 shadow-xs',
       false:
-        'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/50 dark:hover:bg-slate-700/50',
+        'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-200/50 dark:hover:bg-slate-800/70',
     },
     disabled: {
       true: 'opacity-50 cursor-not-allowed hover:!text-slate-500 hover:!bg-transparent dark:hover:!text-slate-400',
@@ -340,11 +335,12 @@ export const tabVariants = tv({
 })
 
 export const tabIconVariants = tv({
-  base: 'flex items-center justify-center shrink-0 transition-colors duration-200',
+  base: 'flex items-center justify-center shrink-0 transition-colors duration-150',
   variants: {
     active: {
-      true: 'text-slate-900 dark:text-white',
-      false: 'text-slate-500 group-hover:text-slate-700 dark:group-hover:text-slate-300',
+      true: 'text-blue-600 dark:text-blue-400',
+      false:
+        'text-slate-400 group-hover:text-slate-600 dark:text-slate-500 dark:group-hover:text-slate-300',
     },
   },
   defaultVariants: {
@@ -353,11 +349,11 @@ export const tabIconVariants = tv({
 })
 
 export const tabBadgeVariants = tv({
-  base: 'ml-2 px-2 py-0.5 rounded-full text-xs font-semibold',
+  base: 'ml-1.5 px-1.5 py-0.5 rounded-full text-xs font-semibold tabular-nums',
   variants: {
     active: {
-      true: 'bg-blue-100 text-blue-700 dark:bg-blue-900/50 dark:text-blue-300',
-      false: 'bg-slate-200 text-slate-600 dark:bg-slate-600 dark:text-slate-300',
+      true: 'bg-blue-100 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300',
+      false: 'bg-slate-200 text-slate-600 dark:bg-slate-700 dark:text-slate-300',
     },
   },
   defaultVariants: {
@@ -469,18 +465,18 @@ export const iconBadgeVariants = tv({
   base: 'rounded-lg flex items-center justify-center',
   variants: {
     color: {
-      blue: 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400',
-      red: 'bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400',
-      yellow: 'bg-yellow-50 dark:bg-yellow-900/20 text-yellow-600 dark:text-yellow-400',
-      green: 'bg-green-50 dark:bg-green-900/20 text-green-600 dark:text-green-400',
-      purple: 'bg-purple-50 dark:bg-purple-900/20 text-purple-600 dark:text-purple-400',
-      orange: 'bg-orange-50 dark:bg-orange-900/20 text-orange-600 dark:text-orange-400',
-      pink: 'bg-pink-50 dark:bg-pink-900/20 text-pink-600 dark:text-pink-400',
+      blue: 'bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400',
+      red: 'bg-red-50 dark:bg-red-950/40 text-red-600 dark:text-red-400',
+      yellow: 'bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400',
+      green: 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400',
+      purple: 'bg-purple-50 dark:bg-purple-950/40 text-purple-600 dark:text-purple-400',
+      orange: 'bg-orange-50 dark:bg-orange-950/40 text-orange-600 dark:text-orange-400',
+      pink: 'bg-pink-50 dark:bg-pink-950/40 text-pink-600 dark:text-pink-400',
     },
     size: {
       sm: 'w-8 h-8',
-      md: 'w-10 h-10',
-      lg: 'w-16 h-16',
+      md: 'w-9 h-9',
+      lg: 'w-14 h-14',
     },
   },
   defaultVariants: {
@@ -493,20 +489,16 @@ export const iconBadgeVariants = tv({
  * LinkCard variants with type-safe props
  */
 export const linkCardIconBadgeVariants = tv({
-  base: 'transition-all duration-200 group-hover:scale-110',
+  base: 'transition-colors duration-150',
   variants: {
     color: {
-      blue: 'group-hover:bg-blue-100 dark:group-hover:bg-blue-900/30 group-hover:text-blue-600 dark:group-hover:text-blue-400',
-      red: 'group-hover:bg-red-100 dark:group-hover:bg-red-900/30 group-hover:text-red-600 dark:group-hover:text-red-400',
-      yellow:
-        'group-hover:bg-yellow-100 dark:group-hover:bg-yellow-900/30 group-hover:text-yellow-600 dark:group-hover:text-yellow-400',
-      green:
-        'group-hover:bg-green-100 dark:group-hover:bg-green-900/30 group-hover:text-green-600 dark:group-hover:text-green-400',
-      purple:
-        'group-hover:bg-purple-100 dark:group-hover:bg-purple-900/30 group-hover:text-purple-600 dark:group-hover:text-purple-400',
-      orange:
-        'group-hover:bg-orange-100 dark:group-hover:bg-orange-900/30 group-hover:text-orange-600 dark:group-hover:text-orange-400',
-      pink: 'group-hover:bg-pink-100 dark:group-hover:bg-pink-900/30 group-hover:text-pink-600 dark:group-hover:text-pink-400',
+      blue: 'group-hover:bg-blue-100 dark:group-hover:bg-blue-900/40',
+      red: 'group-hover:bg-red-100 dark:group-hover:bg-red-900/40',
+      yellow: 'group-hover:bg-amber-100 dark:group-hover:bg-amber-900/40',
+      green: 'group-hover:bg-emerald-100 dark:group-hover:bg-emerald-900/40',
+      purple: 'group-hover:bg-purple-100 dark:group-hover:bg-purple-900/40',
+      orange: 'group-hover:bg-orange-100 dark:group-hover:bg-orange-900/40',
+      pink: 'group-hover:bg-pink-100 dark:group-hover:bg-pink-900/40',
     },
   },
   defaultVariants: {
@@ -518,13 +510,13 @@ export const linkCardIconBadgeVariants = tv({
  * LinkCard external link icon variants
  */
 export const linkCardExternalIconVariants = tv({
-  base: 'shrink-0 text-slate-400 dark:text-slate-500 transition-all duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5',
+  base: 'shrink-0 text-slate-400 dark:text-slate-500 transition-colors duration-150',
   variants: {
     color: {
       blue: 'group-hover:text-blue-600 dark:group-hover:text-blue-400',
       red: 'group-hover:text-red-600 dark:group-hover:text-red-400',
-      yellow: 'group-hover:text-yellow-600 dark:group-hover:text-yellow-400',
-      green: 'group-hover:text-green-600 dark:group-hover:text-green-400',
+      yellow: 'group-hover:text-amber-600 dark:group-hover:text-amber-400',
+      green: 'group-hover:text-emerald-600 dark:group-hover:text-emerald-400',
       purple: 'group-hover:text-purple-600 dark:group-hover:text-purple-400',
       orange: 'group-hover:text-orange-600 dark:group-hover:text-orange-400',
       pink: 'group-hover:text-pink-600 dark:group-hover:text-pink-400',
@@ -536,17 +528,16 @@ export const linkCardExternalIconVariants = tv({
 })
 
 /**
- * SectionHeader variants with type-safe props
+ * SectionHeader variants — understated neutral styling across all tabs
  */
 export const sectionHeaderIconVariants = tv({
-  base: 'shrink-0 w-8 h-8 rounded-lg flex items-center justify-center shadow-md',
+  base: 'shrink-0 w-7 h-7 rounded-lg flex items-center justify-center',
   variants: {
     iconColor: {
-      blue: 'bg-linear-to-br from-blue-500 to-indigo-600 dark:from-blue-600 dark:to-indigo-700',
-      purple:
-        'bg-linear-to-br from-purple-500 to-purple-600 dark:from-purple-600 dark:to-purple-700',
-      slate: 'bg-linear-to-br from-slate-600 to-slate-700 dark:from-slate-500 dark:to-slate-600',
-      pink: 'bg-linear-to-br from-pink-500 to-pink-600 dark:from-pink-600 dark:to-pink-700',
+      blue: 'bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400',
+      purple: 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300',
+      slate: 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300',
+      pink: 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300',
     },
   },
   defaultVariants: {
@@ -558,10 +549,10 @@ export const sectionHeaderBorderVariants = tv({
   base: '',
   variants: {
     iconColor: {
-      blue: 'border-blue-200 dark:border-blue-800',
-      purple: 'border-purple-200 dark:border-purple-800',
-      slate: 'border-slate-200 dark:border-slate-700',
-      pink: 'border-pink-200 dark:border-pink-800',
+      blue: 'border-slate-200 dark:border-slate-800',
+      purple: 'border-slate-200 dark:border-slate-800',
+      slate: 'border-slate-200 dark:border-slate-800',
+      pink: 'border-slate-200 dark:border-slate-800',
     },
   },
   defaultVariants: {
@@ -570,15 +561,13 @@ export const sectionHeaderBorderVariants = tv({
 })
 
 export const sectionHeaderBadgeVariants = tv({
-  base: 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold border',
+  base: 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium tabular-nums',
   variants: {
     iconColor: {
-      blue: 'bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 border-blue-200 dark:border-blue-800',
-      purple:
-        'bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300 border-purple-200 dark:border-purple-800',
-      slate:
-        'bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-600',
-      pink: 'bg-pink-100 dark:bg-pink-900/30 text-pink-700 dark:text-pink-300 border-pink-200 dark:border-pink-800',
+      blue: 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300',
+      purple: 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300',
+      slate: 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300',
+      pink: 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300',
     },
   },
   defaultVariants: {
@@ -587,25 +576,25 @@ export const sectionHeaderBadgeVariants = tv({
 })
 
 /**
- * ToggleSwitch track classes
+ * ToggleSwitch track classes — sleek 40x22px track with crisp thumb
  */
 export const toggleSwitchTrackClasses = cn(
-  'block w-12 h-7 rounded-full transition-all duration-200 ease-in-out relative',
-  'bg-slate-400 dark:bg-slate-600',
-  'hover:bg-slate-500 dark:hover:bg-slate-500',
-  'peer-checked:bg-blue-500 dark:peer-checked:bg-blue-600',
-  'peer-checked:hover:bg-blue-600 dark:peer-checked:hover:bg-blue-500',
-  'before:absolute before:content-[""] before:h-5 before:w-5 before:left-[4px] before:top-[4px]',
-  'before:bg-white before:rounded-full before:transition-transform before:duration-200 before:ease-in-out before:shadow-md',
-  'peer-checked:before:translate-x-5',
-  'peer-focus:outline-none peer-focus-visible:ring-4 peer-focus-visible:ring-blue-500/50 dark:peer-focus-visible:ring-blue-400/50 peer-focus-visible:ring-offset-2'
+  'block w-10 h-[22px] rounded-full transition-colors duration-150 ease-in-out relative',
+  'bg-slate-300 dark:bg-slate-700',
+  'hover:bg-slate-400/80 dark:hover:bg-slate-600',
+  'peer-checked:bg-blue-600 dark:peer-checked:bg-blue-500',
+  'peer-checked:hover:bg-blue-700 dark:peer-checked:hover:bg-blue-400',
+  'before:absolute before:content-[""] before:h-[17px] before:w-[17px] before:left-[2.5px] before:top-[2.5px]',
+  'before:bg-white before:rounded-full before:transition-transform before:duration-150 before:ease-in-out before:shadow-sm',
+  'peer-checked:before:translate-x-[18px]',
+  'peer-focus:outline-none peer-focus-visible:ring-2 peer-focus-visible:ring-blue-500 peer-focus-visible:ring-offset-2'
 )
 
 /**
  * Tooltip variants with type-safe props
  */
 export const tooltipVariants = tv({
-  base: 'absolute z-50 px-3 py-2 text-sm font-medium text-white bg-slate-800 dark:bg-slate-700 rounded-lg shadow-lg whitespace-nowrap animate-fade-in',
+  base: 'absolute z-50 px-2.5 py-1.5 text-xs font-medium text-white bg-slate-900 dark:bg-slate-700 rounded-md shadow-md whitespace-nowrap animate-fadeIn',
   variants: {
     position: {
       top: 'bottom-full left-1/2 -translate-x-1/2 mb-2',
@@ -623,10 +612,10 @@ export const tooltipArrowVariants = tv({
   base: 'absolute w-0 h-0 border-4 border-transparent',
   variants: {
     position: {
-      top: 'top-full left-1/2 -translate-x-1/2 border-t-slate-800 dark:border-t-slate-700',
-      bottom: 'bottom-full left-1/2 -translate-x-1/2 border-b-slate-800 dark:border-b-slate-700',
-      left: 'left-full top-1/2 -translate-y-1/2 border-l-slate-800 dark:border-l-slate-700',
-      right: 'right-full top-1/2 -translate-y-1/2 border-r-slate-800 dark:border-r-slate-700',
+      top: 'top-full left-1/2 -translate-x-1/2 border-t-slate-900 dark:border-t-slate-700',
+      bottom: 'bottom-full left-1/2 -translate-x-1/2 border-b-slate-900 dark:border-b-slate-700',
+      left: 'left-full top-1/2 -translate-y-1/2 border-l-slate-900 dark:border-l-slate-700',
+      right: 'right-full top-1/2 -translate-y-1/2 border-r-slate-900 dark:border-r-slate-700',
     },
   },
   defaultVariants: {
@@ -839,31 +828,30 @@ export const viewModeContainerVariants = tv({
  * the behavior already defined in the simple variants above.
  */
 export const scriptItemVariants = tv({
-  base: cn('group relative border-l-4 border-y border-r overflow-hidden', transitions.normal),
+  base: cn(
+    'group relative border-l-[3px] border-y border-r overflow-hidden transition-colors duration-150'
+  ),
   variants: {
     pageType: {
-      POPUP: 'p-2 rounded-xl',
+      POPUP: 'p-2.5 rounded-xl',
       OPTIONS: 'p-4',
-      QUICK_SWITCH: 'p-4 border-dashed',
+      QUICK_SWITCH: 'p-4',
     },
     viewMode: {
       grid: 'rounded-xl',
-      list: 'rounded-lg',
+      list: 'rounded-xl',
     },
     isActive: {
       true: cn(
         colors.background.active,
-        'border-y-blue-200 border-r-blue-200 dark:border-y-blue-800 dark:border-r-blue-800',
-        'shadow-md shadow-blue-500/10 hover:shadow-md hover:shadow-blue-500/15',
-        'ring-1 ring-blue-200/50 dark:ring-blue-800/30',
-        'hover:-translate-y-0.5'
+        'border-y-blue-200 border-r-blue-200 dark:border-y-blue-800/70 dark:border-r-blue-800/70',
+        'shadow-xs'
       ),
       false: cn(
         colors.background.default,
-        'border-y-slate-200 border-r-slate-200 dark:border-y-slate-700 dark:border-r-slate-700',
-        'hover:shadow-md',
-        'hover:-translate-y-1',
-        'hover:border-y-slate-300 hover:border-r-slate-300 dark:hover:border-y-slate-600 dark:hover:border-r-slate-600'
+        'border-y-slate-200 border-r-slate-200 dark:border-y-slate-800 dark:border-r-slate-800',
+        'shadow-xs hover:shadow-sm',
+        'hover:border-y-slate-300 hover:border-r-slate-300 dark:hover:border-y-slate-700 dark:hover:border-r-slate-700'
       ),
     },
   },
@@ -875,10 +863,10 @@ export const scriptItemVariants = tv({
 })
 
 /**
- * Gradient overlay for hover effects
+ * Gradient overlay for hover effects (retired — kept as no-op for compatibility)
  */
 export const gradientOverlayVariants = tv({
-  base: `${baseOverlay} opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none`,
+  base: 'hidden',
   variants: {
     variant: {
       subtle: '',
@@ -892,31 +880,31 @@ export const gradientOverlayVariants = tv({
 })
 
 /**
- * Shared drop zone color configurations
+ * Shared drop zone color configurations — transparent at rest so proxy cards sit directly on the canvas
  */
 const dropZoneColors = {
   blue: {
-    section:
-      'bg-white dark:bg-slate-800 border-transparent hover:border-slate-200 dark:hover:border-slate-700 shadow-sm',
-    overlay: 'bg-blue-100/80 dark:bg-blue-900/80',
+    section: 'border-transparent',
+    overlay:
+      'bg-blue-50/90 dark:bg-blue-950/85 border-2 border-dashed border-blue-400 dark:border-blue-500',
   },
   red: {
-    section:
-      'bg-white dark:bg-slate-800 border-transparent hover:border-slate-200 dark:hover:border-slate-700 shadow-sm',
-    overlay: 'bg-red-100/90 dark:bg-red-900/90',
+    section: 'border-transparent',
+    overlay:
+      'bg-red-50/90 dark:bg-red-950/85 border-2 border-dashed border-red-400 dark:border-red-500',
   },
   slate: {
-    section:
-      'bg-white dark:bg-slate-800 border-transparent hover:border-slate-200 dark:hover:border-slate-700 shadow-sm',
-    overlay: 'bg-slate-100/80 dark:bg-slate-900/80',
+    section: 'border-transparent',
+    overlay:
+      'bg-slate-100/90 dark:bg-slate-900/85 border-2 border-dashed border-slate-400 dark:border-slate-500',
   },
 } as const
 
 /**
- * Drop zone section variants
+ * Drop zone section variants — no outer white card box around the proxy grid
  */
 export const dropZoneSectionVariants = tv({
-  base: 'rounded-lg p-6 border-2 border-dashed transition-all duration-200 hover:shadow-md',
+  base: 'rounded-xl transition-colors duration-150',
   variants: {
     color: {
       blue: dropZoneColors.blue.section,
@@ -933,7 +921,7 @@ export const dropZoneSectionVariants = tv({
  * Drop zone overlay variants (shown during drag)
  */
 export const dropZoneOverlayVariants = tv({
-  base: `${baseOverlay} flex items-center justify-center rounded-lg z-10`,
+  base: `${baseOverlay} flex items-center justify-center rounded-xl z-20`,
   variants: {
     color: {
       blue: dropZoneColors.blue.overlay,
@@ -947,15 +935,15 @@ export const dropZoneOverlayVariants = tv({
 })
 
 /**
- * Icon button variants with toggle state
+ * Icon button variants with toggle state — crisp 36x36px matching Button and SegmentedControl
  */
 export const iconButtonVariants = tv({
-  base: 'p-2.5 min-w-11 min-h-11 rounded-xl transition-all duration-200 flex items-center justify-center focus:outline-none focus-visible:ring-4',
+  base: 'w-9 h-9 rounded-lg border transition-colors duration-150 flex items-center justify-center cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1',
   variants: {
     active: {
-      true: 'bg-linear-to-br from-blue-100 to-blue-200 dark:from-blue-900 dark:to-blue-800 text-blue-600 dark:text-blue-400 shadow-md focus-visible:ring-blue-500/50',
+      true: 'bg-blue-50 dark:bg-blue-950/50 border-blue-300 dark:border-blue-700 text-blue-600 dark:text-blue-400',
       false:
-        'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-600 hover:shadow-md focus-visible:ring-slate-500/50',
+        'bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white shadow-xs',
     },
   },
   defaultVariants: {
@@ -964,70 +952,27 @@ export const iconButtonVariants = tv({
 })
 
 /**
- * Settings card variants with color schemes for multi-part card components
- * Used in SettingsTab and BackupRestore components
- *
- * @example
- * const card = settingsCardVariants({ color: 'blue', size: 'md' })
- * <div class={card.wrapper()}>
- *   <div class={card.background()}></div>
- *   <div class={card.accent()}></div>
- *   <div class={card.icon()}>...</div>
- * </div>
+ * Settings card variants — calm flat neutral surface
  */
 export const settingsCardVariants = tv({
   slots: {
     wrapper:
-      'relative overflow-hidden rounded-2xl transition-all duration-300 hover:scale-[1.02] border',
-    background: 'absolute inset-0 bg-linear-to-br',
-    accent: 'absolute top-0 left-0 right-0 h-1 bg-linear-to-r',
-    icon: 'relative w-12 h-12 bg-linear-to-br rounded-xl flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform duration-300',
+      'relative overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs',
+    background: 'hidden',
+    accent: 'hidden',
+    icon: 'w-9 h-9 rounded-lg flex items-center justify-center bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 shrink-0',
   },
   variants: {
     color: {
-      blue: {
-        wrapper: 'border-blue-200/50 dark:border-blue-800/30',
-        background:
-          'from-blue-50 to-indigo-50 dark:from-blue-950/30 dark:via-indigo-950/30 dark:to-violet-950/30',
-        accent: 'from-blue-500 to-indigo-500',
-        icon: 'from-blue-500 to-indigo-600 shadow-blue-500/25',
-      },
-      green: {
-        wrapper: 'border-green-200/50 dark:border-green-800/30',
-        background:
-          'from-green-50 to-emerald-50 dark:from-green-950/30 dark:via-emerald-950/30 dark:to-teal-950/30',
-        accent: 'from-green-500 to-emerald-500',
-        icon: 'from-green-500 to-emerald-600 shadow-green-500/25',
-      },
-      purple: {
-        wrapper: 'border-purple-200/50 dark:border-purple-800/30',
-        background:
-          'from-purple-50 to-violet-50 dark:from-purple-950/30 dark:via-violet-950/30 dark:to-fuchsia-950/30',
-        accent: 'from-purple-500 to-violet-500',
-        icon: 'from-purple-500 to-violet-600 shadow-purple-500/25',
-      },
-      amber: {
-        wrapper: 'border-amber-200/50 dark:border-amber-800/30',
-        background:
-          'from-amber-50 to-orange-50 dark:from-amber-950/30 dark:via-orange-950/30 dark:to-yellow-950/30',
-        accent: 'from-amber-500 to-orange-500',
-        icon: 'from-amber-500 to-orange-600 shadow-amber-500/25',
-      },
-      emerald: {
-        wrapper: 'border-emerald-200/50 dark:border-emerald-800/30',
-        background:
-          'from-emerald-50 to-teal-50 dark:from-emerald-950/30 dark:via-teal-950/30 dark:to-cyan-950/30',
-        accent: 'from-emerald-500 to-teal-500',
-        icon: 'from-emerald-500 to-teal-600 shadow-emerald-500/25',
-      },
+      blue: {},
+      green: {},
+      purple: {},
+      amber: {},
+      emerald: {},
     },
     size: {
-      md: {
-        wrapper: 'hover:shadow-xl',
-      },
-      sm: {
-        wrapper: 'hover:shadow-md',
-      },
+      md: {},
+      sm: {},
     },
   },
   defaultVariants: {

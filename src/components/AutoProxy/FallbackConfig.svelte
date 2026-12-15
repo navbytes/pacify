@@ -52,26 +52,16 @@ function handleChange(proxyType: AutoProxyRouteType, proxyId?: string, inlinePro
 </script>
 
 <div class={orangeSection.wrapper()}>
-  <!-- Background gradient -->
-  <div class={orangeSection.background()}></div>
-
-  <!-- Decorative elements -->
-  <div class="{orangeSection.decorativeBlur()} top-0 right-0 w-28 h-28"></div>
-  <div class="{orangeSection.decorativeBlur()} bottom-0 left-0 w-20 h-20"></div>
-
-  <!-- Top accent bar -->
-  <div class={orangeSection.accentBar()}></div>
-
-  <div class="{orangeSection.content()} p-5">
+  <div class="{orangeSection.content()} p-4">
     <!-- Header -->
-    <div class="flex items-center gap-3 mb-4">
+    <div class="flex items-center gap-2.5 mb-4">
       <div class={orangeIconBadge.wrapper()}>
         <div class={orangeIconBadge.badge()}>
-          <Shield size={18} class="text-white" />
+          <Shield size={16} />
         </div>
       </div>
       <div>
-        <Text weight="semibold" classes="text-slate-800 dark:text-slate-200">
+        <Text weight="semibold" size="sm" classes="text-slate-900 dark:text-slate-100">
           {I18nService.getMessage('fallbackBehavior') || 'Fallback Behavior'}
         </Text>
         <Text size="xs" color="muted" classes="flex items-center gap-1">
@@ -82,7 +72,7 @@ function handleChange(proxyType: AutoProxyRouteType, proxyId?: string, inlinePro
     </div>
 
     <!-- Proxy Selector -->
-    <div class="{sectionInnerContentVariants({ color: 'amber' })} p-4">
+    <div class="{sectionInnerContentVariants({ color: 'slate' })} p-4">
       <ProxySelector
         proxyType={fallbackType}
         proxyId={fallbackProxyId}
@@ -95,13 +85,10 @@ function handleChange(proxyType: AutoProxyRouteType, proxyId?: string, inlinePro
     <!-- Orphaned warning -->
     {#if isOrphaned}
       <div class="{redSection.wrapper()} mt-4">
-        <div class={redSection.background()}></div>
-        <div class={redSection.accentBar()}></div>
-
         <div class="relative flex items-center gap-3 p-3 {redSection.content()}">
           <div class={redIconBadge.wrapper()}>
             <div class={redIconBadge.badge()}>
-              <AlertTriangle size={16} class="text-white" />
+              <AlertTriangle size={15} />
             </div>
           </div>
           <Text size="sm" classes="text-red-700 dark:text-red-300">

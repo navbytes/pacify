@@ -138,30 +138,24 @@ function handleCancelDelete() {
 <div class="space-y-4">
   <!-- Section Header -->
   <div class="flex items-center justify-between">
-    <div class="flex items-center gap-3">
+    <div class="flex items-center gap-2.5">
       <div class={sectionIconBadge.wrapper()}>
         <div class={sectionIconBadge.badge()}>
-          <Route size={18} class="text-white" />
+          <Route size={15} />
         </div>
       </div>
       <div>
-        <Text weight="semibold" classes="text-slate-800 dark:text-slate-200">
+        <Text weight="semibold" size="sm" classes="text-slate-900 dark:text-slate-100">
           {I18nService.getMessage('routingRules') || 'Routing Rules'}
         </Text>
-        <Text size="xs" color="muted">
+        <Text size="xs" color="muted" classes="tabular-nums">
           {I18nService.getMessage('rulesConfigured', [String(rules.length), rules.length === 1 ? I18nService.getMessage('ruleSingular') : I18nService.getMessage('rulePlural')])}
         </Text>
       </div>
     </div>
-    <Button
-      onclick={onAddRule}
-      variant="gradient"
-      gradient="blue"
-      size="sm"
-      data-testid="add-rule-btn"
-    >
+    <Button onclick={onAddRule} color="secondary" size="sm" data-testid="add-rule-btn">
       {#snippet icon()}
-        <Plus size={16} />
+        <Plus size={14} />
       {/snippet}
       {I18nService.getMessage('addRule')}
     </Button>
@@ -169,7 +163,7 @@ function handleCancelDelete() {
 
   <!-- Rules List -->
   {#if rules.length > 0}
-    <div class="space-y-3" role="list">
+    <div class="space-y-2.5" role="list">
       {#each rules.toSorted((a, b) => a.priority - b.priority) as rule, index (rule.id)}
         {@const isOrphaned = checkIsOrphaned(rule)}
         {@const proxyColor = getProxyColor(rule)}
@@ -187,38 +181,25 @@ function handleCancelDelete() {
           ondragend={handleDragEnd}
           class={ruleItem.wrapper()}
         >
-          <!-- Card background with subtle gradient -->
-          <div class={ruleItem.background()}></div>
-
           <!-- Left accent bar -->
           <div
             class={ruleItem.accentBar()}
             class:opacity-100={rule.enabled}
             class:opacity-40={!rule.enabled}
-            style="background: linear-gradient(to bottom, {proxyColor}, {proxyColor}88)"
+            style="background-color: {proxyColor}"
           ></div>
-
-          <!-- Orphaned warning overlay -->
-          {#if isOrphaned}
-            <div
-              class="absolute inset-0 bg-linear-to-r from-amber-500/10 to-orange-500/10 dark:from-amber-500/5 dark:to-orange-500/5"
-            ></div>
-            <div
-              class="absolute top-0 left-0 right-0 h-0.5 bg-linear-to-r from-amber-500 to-orange-500"
-            ></div>
-          {/if}
 
           <!-- Content -->
           <div class={ruleItem.content()}>
-            <div class="flex items-center gap-4">
+            <div class="flex items-center gap-3">
               <!-- Drag Handle -->
               <div class={ruleItem.dragHandle()} title={I18nService.getMessage('dragToReorder')}>
-                <GripVertical size={20} strokeWidth={2.5} />
+                <GripVertical size={16} />
               </div>
 
               <!-- Priority number -->
               <div class={ruleItem.priorityBadge()}>
-                <span class="text-xs font-bold text-slate-500 dark:text-slate-300"
+                <span class="text-xs font-medium font-mono text-slate-500 dark:text-slate-400"
                   >{index + 1}</span
                 >
               </div>
@@ -231,31 +212,31 @@ function handleCancelDelete() {
 
                   <!-- Match type badge -->
                   <span
-                    class="{matchTypeBadge} {matchTypeBadgeGradients[rule.matchType] || 'from-slate-500 to-slate-600'}"
+                    class="{matchTypeBadge} {matchTypeBadgeGradients[rule.matchType] || 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300'}"
                   >
                     {getMatchTypeLabel(rule.matchType)}
                   </span>
 
                   <!-- Arrow indicator -->
-                  <ArrowRight size={14} class="text-slate-400 shrink-0" />
+                  <ArrowRight size={13} class="text-slate-400 shrink-0" />
 
                   <!-- Proxy destination -->
                   <div class="flex items-center gap-1.5">
                     {#if rule.proxyType === 'direct'}
                       <div class={proxyTypeIconVariants({ type: 'direct' })}>
-                        <Zap size={12} class="text-green-600 dark:text-green-400" />
+                        <Zap size={12} class="text-emerald-600 dark:text-emerald-400" />
                       </div>
                     {:else if rule.proxyType === 'inline'}
                       <div class={proxyTypeIconVariants({ type: 'inline' })}>
-                        <Server size={12} class="text-indigo-600 dark:text-indigo-400" />
+                        <Server size={12} class="text-blue-600 dark:text-blue-400" />
                       </div>
                     {:else}
                       <div
-                        class="w-3 h-3 rounded-full"
+                        class="w-2.5 h-2.5 rounded-full"
                         style="background-color: {proxyColor}"
                       ></div>
                     {/if}
-                    <span class="text-sm font-medium text-slate-600 dark:text-slate-300">
+                    <span class="text-xs font-medium text-slate-700 dark:text-slate-300">
                       {getProxyName(rule)}
                     </span>
                   </div>
@@ -271,7 +252,7 @@ function handleCancelDelete() {
                       </span>
                     {/if}
                     {#if rule.description}
-                      <Text size="xs" color="muted" classes="italic">{rule.description}</Text>
+                      <Text size="xs" color="muted">{rule.description}</Text>
                     {/if}
                   </div>
                 {/if}
@@ -279,35 +260,39 @@ function handleCancelDelete() {
 
               <!-- Actions -->
               <div class={ruleItem.actions()}>
-                <ToggleSwitch
-                  checked={rule.enabled}
-                  onchange={(checked) => onToggleRule(rule.id, checked)}
-                  aria-label={I18nService.getMessage(rule.enabled ? 'disableRule' : 'enableRule')}
-                />
+                <div class="mr-1">
+                  <ToggleSwitch
+                    checked={rule.enabled}
+                    onchange={(checked) => onToggleRule(rule.id, checked)}
+                    aria-label={I18nService.getMessage(rule.enabled ? 'disableRule' : 'enableRule')}
+                  />
+                </div>
 
                 <Button
                   onclick={() => onEditRule(rule)}
                   color="ghost"
                   variant="minimal"
+                  size="sm"
                   aria-label={I18nService.getMessage('editRule')}
-                  classes="p-2 min-w-10 min-h-10 text-slate-400 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950/30"
+                  classes="w-8 h-8 p-0 text-slate-400 hover:text-slate-900 dark:hover:text-slate-100"
                   data-testid="edit-rule-btn-{rule.id}"
                 >
                   {#snippet icon()}
-                    <Pencil size={16} />
+                    <Pencil size={14} />
                   {/snippet}
                 </Button>
 
                 <Button
                   onclick={() => confirmDelete(rule)}
-                  color="ghost"
+                  color="error"
                   variant="minimal"
+                  size="sm"
                   aria-label={I18nService.getMessage('deleteRule')}
-                  classes="p-2 min-w-10 min-h-10 text-slate-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30"
+                  classes="w-8 h-8 p-0 text-slate-400 hover:text-red-600 dark:hover:text-red-400"
                   data-testid="delete-rule-btn-{rule.id}"
                 >
                   {#snippet icon()}
-                    <Trash size={16} />
+                    <Trash size={14} />
                   {/snippet}
                 </Button>
               </div>
@@ -319,12 +304,9 @@ function handleCancelDelete() {
   {:else}
     <!-- Empty State -->
     <div class={emptyState.wrapper()}>
-      <!-- Background decoration -->
-      <div class={emptyState.background()}></div>
-
       <div class={emptyState.content()}>
         <div class={emptyState.iconWrapper()}>
-          <Route size={32} class="text-blue-600 dark:text-blue-400" />
+          <Route size={24} />
         </div>
         <h3 class={emptyState.title()}>
           {I18nService.getMessage('noRulesYet') || 'No rules defined yet'}
@@ -332,14 +314,9 @@ function handleCancelDelete() {
         <p class={emptyState.description()}>
           {I18nService.getMessage('noRulesDescription') || 'Add rules to define how URLs should be routed to different proxies'}
         </p>
-        <Button
-          onclick={onAddRule}
-          variant="gradient"
-          gradient="blue"
-          data-testid="add-rule-empty-btn"
-        >
+        <Button onclick={onAddRule} color="primary" size="sm" data-testid="add-rule-empty-btn">
           {#snippet icon()}
-            <Plus size={18} />
+            <Plus size={15} />
           {/snippet}
           {I18nService.getMessage('addRule') || 'Add Rule'}
         </Button>

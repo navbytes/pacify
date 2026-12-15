@@ -243,7 +243,8 @@ async function handleScriptSave(script: Omit<ProxyConfig, 'id'>, activate: boole
     })
 }
 
-async function handleAutoProxySave(config: Omit<ProxyConfig, 'id'>) {
+async function handleAutoProxySave(config: Omit<ProxyConfig, 'id'>, activate = false) {
+  const savedScriptId = editingScriptId
   // Close modal immediately (keeps user-gesture context for the permission request below)
   showAutoProxyEditor = false
 
@@ -252,10 +253,16 @@ async function handleAutoProxySave(config: Omit<ProxyConfig, 'id'>) {
 
   // Save in background
   settingsStore
-    .updatePACScript(config, editingScriptId)
-    .then(() => {
-      const messageKey = editingScriptId ? 'autoProxyUpdated' : 'autoProxyCreated'
-      toastStore.show(I18nService.getMessage(messageKey, config.name), 'success')
+    .updatePACScript(config, savedScriptId)
+    .then(async (updated) => {
+      if (activate) {
+        const id = resolveSavedProxyId(savedScriptId, updated, config.name)
+        if (id) await settingsStore.setProxy(id, true)
+        toastStore.show(I18nService.getMessage('proxyActivated', config.name), 'success')
+      } else {
+        const messageKey = savedScriptId ? 'autoProxyUpdated' : 'autoProxyCreated'
+        toastStore.show(I18nService.getMessage(messageKey, config.name), 'success')
+      }
     })
     .catch((error) => {
       logger.error('Error in handleAutoProxySave:', error)
@@ -283,6 +290,8 @@ async function handleImported() {
   await settingsStore.reloadSettings()
   activeTab = 'proxy-configs'
 }
+
+let activeProxy = $derived(settings.proxyConfigs.find((p) => p.isActive) ?? null)
 </script>
 
 {#snippet loadingModal(label: string)}
@@ -301,98 +310,85 @@ async function handleImported() {
   </div>
 {/snippet}
 
-<div id="options-container" class="container mx-auto max-w-7xl px-4" role="region">
+<div id="options-container" class="min-h-screen flex flex-col" role="region">
   <!-- Integrated Header with Tabs -->
   <Tabs bind:activeTab variant="buttons">
-    <header class="-mx-6">
-      <!-- Gradient background header -->
-      <div class="relative overflow-hidden">
-        <!-- Single Row: Branding, Tab Navigation, and Status -->
-        <div class="relative flex items-center justify-between px-6 py-6 gap-6">
-          <!-- Left: App Branding -->
-          <div class="flex items-center gap-4 shrink-0 min-w-0">
-            <!-- Logo with glow effect -->
-            <div class="relative">
-              <div
-                class="relative p-2 rounded-xl bg-linear-to-br from-white to-slate-50 dark:from-slate-800 dark:to-slate-900 shadow-lg border border-white/50 dark:border-slate-700/50"
-              >
-                <img src="/icons/icon48.png" alt="PACify" class="w-10 h-10 shrink-0">
-              </div>
-            </div>
-            <div class="min-w-0">
-              <h1
-                class="text-2xl font-bold bg-linear-to-r from-slate-900 via-blue-800 to-indigo-800 dark:from-slate-100 dark:via-blue-200 dark:to-indigo-200 bg-clip-text text-transparent tracking-tight"
-                data-testid="page-title"
-              >
-                PACify
-              </h1>
-              <p class="text-xs text-slate-500 dark:text-slate-300 mt-0.5 font-medium">
-                Proxy Manager
-              </p>
-            </div>
-          </div>
-
-          <!-- Right: Tab Navigation + Status -->
-          <div class="flex items-center gap-4 shrink-0">
-            <!-- Status Indicator (if active) -->
-            {#if settings.proxyConfigs.find((p) => p.isActive)}
-              <div
-                class="flex items-center gap-2 px-4 py-2 bg-linear-to-r from-green-500/10 to-emerald-500/10 dark:from-green-500/20 dark:to-emerald-500/20 text-green-700 dark:text-green-300 rounded-full text-xs font-semibold shrink-0 border border-green-200 dark:border-green-800 shadow-sm"
-              >
-                <span class="relative flex h-2.5 w-2.5">
-                  <span
-                    class="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"
-                  ></span>
-                  <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-green-500"></span>
-                </span>
-                Active
-              </div>
-            {/if}
-
-            <!-- Keyboard Shortcuts Button -->
-            <button
-              type="button"
-              onclick={() => (showKeyboardShortcuts = true)}
-              class="p-2 rounded-lg text-slate-500 hover:text-slate-700 dark:text-slate-300 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
-              aria-label={I18nService.getMessage('keyboardShortcuts') || 'Keyboard Shortcuts'}
-              title={I18nService.getMessage('keyboardShortcuts') || 'Keyboard Shortcuts'}
+    <header
+      class="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-sm border-b border-slate-200 dark:border-slate-800"
+    >
+      <div class="max-w-5xl mx-auto px-6 py-3 flex flex-wrap items-center justify-between gap-4">
+        <!-- Left: Clean App Branding -->
+        <div class="flex items-center gap-2.5 shrink-0 min-w-0">
+          <img src="/icons/icon48.png" alt="PACify" class="w-8 h-8 shrink-0">
+          <div class="min-w-0 leading-tight">
+            <h1
+              class="text-base font-bold text-slate-900 dark:text-slate-50 tracking-tight"
+              data-testid="page-title"
             >
-              <Keyboard size={20} />
-            </button>
-
-            <!-- Theme Toggle -->
-            <ThemeToggle />
-
-            <TabList>
-              <Tab id="proxy-configs" icon={Cable}>{I18nService.getMessage('tabProxyConfigs')}</Tab>
-              <Tab id="settings" icon={Settings}>{I18nService.getMessage('tabSettings')}</Tab>
-              <Tab
-                id="diagnostics"
-                icon={Activity}
-                badge={unreadDiagnosticCount > 0 ? unreadDiagnosticCount : undefined}
-              >
-                {I18nService.getMessage('tabDiagnostics') || 'Diagnostics'}
-              </Tab>
-            </TabList>
+              PACify
+            </h1>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Proxy Manager</p>
           </div>
+        </div>
+
+        <!-- Center: Primary Navigation Tabs -->
+        <TabList>
+          <Tab id="proxy-configs" icon={Cable}>{I18nService.getMessage('tabProxyConfigs')}</Tab>
+          <Tab id="settings" icon={Settings}>{I18nService.getMessage('tabSettings')}</Tab>
+          <Tab
+            id="diagnostics"
+            icon={Activity}
+            badge={unreadDiagnosticCount > 0 ? unreadDiagnosticCount : undefined}
+          >
+            {I18nService.getMessage('tabDiagnostics') || 'Diagnostics'}
+          </Tab>
+        </TabList>
+
+        <!-- Right: Quiet Utility Cluster -->
+        <div class="flex items-center gap-2 shrink-0">
+          {#if activeProxy}
+            <div
+              class="hidden sm:inline-flex items-center gap-2 px-2.5 py-1 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 rounded-full text-xs font-medium shrink-0 border border-emerald-200 dark:border-emerald-800/60"
+              title={activeProxy.name}
+            >
+              <span class="w-2 h-2 rounded-full bg-emerald-500 dark:bg-emerald-400 shrink-0"></span>
+              <span class="max-w-[120px] truncate">{activeProxy.name}</span>
+            </div>
+          {/if}
+
+          <!-- Keyboard Shortcuts Button -->
+          <button
+            type="button"
+            onclick={() => (showKeyboardShortcuts = true)}
+            class="w-8 h-8 rounded-lg flex items-center justify-center text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+            aria-label={I18nService.getMessage('keyboardShortcuts') || 'Keyboard Shortcuts'}
+            title={I18nService.getMessage('keyboardShortcuts') || 'Keyboard Shortcuts'}
+          >
+            <Keyboard size={16} />
+          </button>
+
+          <!-- Theme Toggle -->
+          <ThemeToggle />
         </div>
       </div>
     </header>
 
-    <!-- Tab 1: Proxy Configs -->
-    <TabPanel id="proxy-configs">
-      <ProxyConfigsTab onOpenEditor={handleOpenEditor} onOpenImport={openImport} />
-    </TabPanel>
+    <div class="max-w-5xl w-full mx-auto px-6 flex-1">
+      <!-- Tab 1: Proxy Configs -->
+      <TabPanel id="proxy-configs">
+        <ProxyConfigsTab onOpenEditor={handleOpenEditor} onOpenImport={openImport} />
+      </TabPanel>
 
-    <!-- Tab 2: Settings -->
-    <TabPanel id="settings">
-      <SettingsTab bind:activeTab />
-    </TabPanel>
+      <!-- Tab 2: Settings -->
+      <TabPanel id="settings">
+        <SettingsTab bind:activeTab />
+      </TabPanel>
 
-    <!-- Tab 3: Diagnostics -->
-    <TabPanel id="diagnostics">
-      <DiagnosticsTab />
-    </TabPanel>
+      <!-- Tab 3: Diagnostics -->
+      <TabPanel id="diagnostics">
+        <DiagnosticsTab />
+      </TabPanel>
+    </div>
   </Tabs>
 
   <!-- Script Editor Modal (Lazy Loaded) -->

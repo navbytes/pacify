@@ -33,21 +33,21 @@ let {
 
 <div
   class={cn(
-    'mb-6 pb-2',
+    'mb-4 pb-3',
     flexPatterns.between,
     'gap-4 flex-wrap',
     !hideBorder && `border-b ${sectionHeaderBorderVariants({ iconColor })}`
   )}
 >
-  <div class={cn(flexPatterns.centerVertical, 'gap-2 flex-1 min-w-fit')}>
+  <div class={cn(flexPatterns.centerVertical, 'gap-2.5 flex-1 min-w-fit')}>
     <div class={sectionHeaderIconVariants({ iconColor })}>
-      <Icon size={16} class="text-white" />
+      <Icon size={15} />
     </div>
     <div class="flex-1 min-w-0">
       <div class={cn(flexPatterns.centerVertical, 'gap-2 flex-wrap')}>
-        <h2 class={cn('text-lg font-semibold tracking-tight', colors.text.default)}>{title}</h2>
-        {#if count}
-          <span class={sectionHeaderBadgeVariants({ iconColor })}> {count} </span>
+        <h2 class={cn('text-base font-semibold tracking-tight', colors.text.default)}>{title}</h2>
+        {#if count !== undefined && count > 0}
+          <span class={sectionHeaderBadgeVariants({ iconColor })}>{count}</span>
         {/if}
       </div>
       {#if description}

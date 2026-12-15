@@ -144,7 +144,7 @@ async function handleViewModeChange(mode: ViewMode) {
 
 <svelte:window on:keydown={handleKeydown} />
 
-<div class="py-6 space-y-8">
+<div class="py-7 space-y-8">
   {#if hasProxies && settings.showQuickSettings && quickSwitchProxies.length > 0}
     <!-- Quick Switch Configs Section. Only shown once at least one proxy is
          pinned (via the per-card Pin button) — an empty drop target on first
@@ -158,9 +158,9 @@ async function handleViewModeChange(mode: ViewMode) {
         iconColor="blue"
       >
         {#snippet rightContent()}
-          <div class="flex items-center min-h-11">
+          <div class="flex items-center">
             <Tooltip text={I18nService.getMessage('tooltipQuickSwitchMode')} position="left">
-              <CircleQuestionMark size={16} class={colors.icon.muted} />
+              <CircleQuestionMark size={15} class={colors.icon.muted} />
             </Tooltip>
           </div>
           <ToggleSwitch

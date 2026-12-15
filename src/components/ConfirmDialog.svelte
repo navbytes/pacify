@@ -1,11 +1,8 @@
 <script lang="ts">
 import { I18nService } from '@/services/i18n/i18nService'
-import { flexPatterns, modalVariants } from '@/utils/classPatterns'
-import { cn } from '@/utils/cn'
-import { AlertTriangle, X } from '@/utils/icons'
-import { modalFocus } from '@/utils/modalFocus'
-import { colors } from '@/utils/theme'
+import { AlertTriangle } from '@/utils/icons'
 import Button from './Button.svelte'
+import Modal from './Modal.svelte'
 import Text from './Text.svelte'
 
 interface Props {
@@ -40,107 +37,39 @@ function handleCancel() {
   open = false
 }
 
-function handleBackdropClick(e: MouseEvent) {
-  if (e.target === e.currentTarget) {
-    handleCancel()
-  }
-}
-
-function handleKeydown(e: KeyboardEvent) {
-  if (e.key === 'Escape') {
-    handleCancel()
-  }
-}
+const iconBgClass = $derived(
+  variant === 'danger'
+    ? 'bg-red-50 dark:bg-red-950/50 text-red-600 dark:text-red-400'
+    : variant === 'warning'
+      ? 'bg-amber-50 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400'
+      : 'bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400'
+)
 </script>
 
 {#if open}
-  <div
-    class={cn(modalVariants.overlay(), flexPatterns.center)}
-    onclick={handleBackdropClick}
-    onkeydown={handleKeydown}
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="dialog-title"
-    tabindex="-1"
+  <Modal
+    {title}
+    titleId="dialog-title"
+    size="sm"
+    onClose={handleCancel}
+    closeAriaLabel={I18nService.getMessage('closeDialog')}
+    {iconBgClass}
   >
-    <div
-      class={cn(modalVariants.content({ size: 'md' }), 'mx-4 animate-scale-in')}
-      use:modalFocus
-      tabindex="-1"
-    >
-      <!-- Header -->
-      <div class={cn(modalVariants.header(), 'items-start justify-between')}>
-        <div class={cn(flexPatterns.start, 'gap-3')}>
-          <div
-            class={cn(
-              'shrink-0 w-10 h-10 rounded-full flex items-center justify-center',
-              variant === 'danger' && colors.danger.light,
-              variant === 'warning' && colors.warning.light,
-              variant === 'info' && colors.info.light
-            )}
-          >
-            <AlertTriangle
-              size={20}
-              class={cn(
-                variant === 'danger' && colors.danger.text,
-                variant === 'warning' && colors.warning.text,
-                variant === 'info' && colors.info.text
-              )}
-            />
-          </div>
-          <h3 id="dialog-title" class={cn('text-lg font-semibold', colors.text.default)}>
-            {title}
-          </h3>
-        </div>
-        <Button
-          onclick={handleCancel}
-          color="ghost"
-          variant="minimal"
-          aria-label={I18nService.getMessage('closeDialog')}
-          classes={cn(
-            colors.icon.muted,
-            'p-2 min-w-10 min-h-10 hover:text-slate-600 dark:hover:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
-          )}
-        >
-          {#snippet icon()}
-            <X size={20} />
-          {/snippet}
-        </Button>
-      </div>
+    {#snippet icon()}
+      <AlertTriangle size={18} />
+    {/snippet}
 
-      <!-- Body -->
-      <div class={modalVariants.body()}>
-        <Text as="p" color="muted" classes="whitespace-pre-line">{message}</Text>
-      </div>
+    <Text as="p" size="sm" color="muted" classes="whitespace-pre-line">{message}</Text>
 
-      <!-- Footer -->
-      <div class={modalVariants.footer()}>
-        <Button color="secondary" onclick={handleCancel}>{cancelLabel}</Button>
-        <Button
-          color={variant === 'danger' ? 'error' : 'primary'}
-          onclick={handleConfirm}
-          data-testid="confirm-dialog-confirm-button"
-        >
-          {confirmLabel}
-        </Button>
-      </div>
-    </div>
-  </div>
+    {#snippet footer()}
+      <Button color="ghost" onclick={handleCancel}>{cancelLabel}</Button>
+      <Button
+        color={variant === 'danger' ? 'error' : 'primary'}
+        onclick={handleConfirm}
+        data-testid="confirm-dialog-confirm-button"
+      >
+        {confirmLabel}
+      </Button>
+    {/snippet}
+  </Modal>
 {/if}
-
-<style>
-@keyframes scale-in {
-  from {
-    transform: scale(0.95);
-    opacity: 0;
-  }
-  to {
-    transform: scale(1);
-    opacity: 1;
-  }
-}
-
-.animate-scale-in {
-  animation: scale-in 0.2s ease-out;
-}
-</style>

@@ -4,12 +4,7 @@ import type { ListViewType, ProxyConfig, ViewMode } from '@/interfaces'
 import { I18nService } from '@/services/i18n/i18nService'
 import { settingsStore } from '@/stores/settingsStore'
 import { toastStore } from '@/stores/toastStore'
-import {
-  badgePatterns,
-  flexPatterns,
-  gradientOverlayVariants,
-  scriptItemVariants,
-} from '@/utils/classPatterns'
+import { flexPatterns, scriptItemVariants } from '@/utils/classPatterns'
 import { cn } from '@/utils/cn'
 import { GripVertical, Lock, Pencil, ShieldCheck, Trash, Zap } from '@/utils/icons'
 import {
@@ -18,7 +13,7 @@ import {
   getProxyModeColor,
   getProxyModeIcon,
 } from '@/utils/proxyModeHelpers'
-import { colors, transitions } from '@/utils/theme'
+import { colors } from '@/utils/theme'
 import Button from './Button.svelte'
 import ConfirmDialog from './ConfirmDialog.svelte'
 import DraggableItem from './DragDrop/DraggableItem.svelte'
@@ -168,7 +163,8 @@ async function handleScriptDelete() {
         isActive: proxy.isActive,
       }),
       // List view: horizontal layout with content on left and actions on right
-      pageType === 'OPTIONS' && viewMode === 'list' && 'flex items-center gap-4'
+      pageType === 'OPTIONS' && viewMode === 'list' && 'flex items-center gap-4 py-3',
+      pageType === 'OPTIONS' && viewMode === 'grid' && 'flex flex-col justify-between gap-3.5'
     )}
     style={`border-left-color: ${proxy.color}`}
     role="button"
@@ -182,85 +178,69 @@ async function handleScriptDelete() {
         }
       : undefined}
   >
-    <!-- Gradient overlay background -->
-    <div
-      class={gradientOverlayVariants()}
-      style={`background: linear-gradient(135deg, ${proxy.color}08 0%, transparent 60%)`}
-    ></div>
-
     <!-- Main Content Wrapper (left side in list view) -->
-    <div class={cn('flex-1 min-w-0', viewMode === 'list' && 'flex flex-col gap-2')}>
+    <div
+      class={cn(
+        'flex-1 min-w-0',
+        viewMode === 'list' ? 'flex flex-col gap-1' : 'space-y-2.5'
+      )}
+    >
       <!-- Card Header -->
-      <div
-        class={cn(
-          flexPatterns.between,
-          'gap-2.5 min-w-0 flex-1'
-        )}
-      >
-        <div
-          class={cn(
-          flexPatterns.centerVertical,
-          'gap-2.5 min-w-0 flex-1'
-        )}
-        >
+      <div class={cn(flexPatterns.between, 'gap-2 min-w-0')}>
+        <div class={cn(flexPatterns.centerVertical, 'gap-2 min-w-0 flex-1')}>
           {#if pageType !== 'POPUP' && !disableDrag}
             <!-- Drag handle (only for OPTIONS and QUICK_SWITCH when drag is enabled) -->
             <div
               class={cn(
-              'hidden group-hover:flex cursor-grab active:cursor-grabbing',
-              colors.icon.muted,
-              'hover:text-blue-600 dark:hover:text-blue-400',
-              transitions.fast
-            )}
+                'hidden group-hover:flex cursor-grab active:cursor-grabbing shrink-0',
+                colors.icon.muted,
+                'hover:text-slate-600 dark:hover:text-slate-300'
+              )}
               aria-hidden="true"
               title={I18nService.getMessage('dragToQuickSwitch')}
             >
-              <GripVertical size={18} strokeWidth={2.5} />
+              <GripVertical size={15} />
             </div>
           {/if}
 
-          <!-- Color indicator badge (for colorblind accessibility) -->
-          <div class="relative shrink-0">
-            <!-- Main color dot -->
-            <div
-              class={cn(
-              'rounded-full shadow-sm transition-transform duration-200 w-4 h-4',
-              proxy.isActive
-                ? 'ring-2 ring-offset-1 group-hover:scale-110'
-                : 'ring-1 ring-slate-200 dark:ring-slate-700 group-hover:scale-105'
-            )}
-              style={proxy.isActive
-              ? `background-color: ${proxy.color}; ring-color: ${proxy.color}40`
-              : `background-color: ${proxy.color}`}
-              role="img"
-              aria-label="Proxy color: {proxy.color}"
-            ></div>
-          </div>
+          <!-- Color indicator dot -->
+          <span
+            class="w-2.5 h-2.5 rounded-full shrink-0 ring-1 ring-black/10 dark:ring-white/10"
+            style={`background-color: ${proxy.color}`}
+            role="img"
+            aria-label="Proxy color: {proxy.color}"
+          ></span>
 
           <!-- Mode icon inline (POPUP only) -->
           {#if pageType === 'POPUP'}
             <ModeIcon size={14} class={cn('shrink-0', modeColors.text)} />
           {/if}
 
-          <h3
-            class={cn(
-            'font-semibold truncate text-base',
-            colors.text.default
-          )}
-          >
+          <h3 class={cn('text-sm font-semibold truncate', colors.text.default)}>
             {proxy.name}
           </h3>
+        </div>
 
-          {#if proxy.isActive}
+        <div class="flex items-center gap-1.5 shrink-0">
+          {#if hasAuthentication()}
+            <span
+              class="inline-flex items-center justify-center w-6 h-6 rounded-md border bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 border-amber-200 dark:border-amber-800/60"
+              role="status"
+              aria-label="This proxy uses authentication"
+              title={I18nService.getMessage('proxyHasAuth') || 'Authentication configured'}
+            >
+              <Lock size={12} aria-hidden="true" />
+            </span>
+          {/if}
+
+          {#if proxy.isActive && pageType !== 'POPUP'}
             <span
               class={cn(
-              badgePatterns.base,
-              'font-semibold border',
-              colors.success.light,
-              colors.success.text,
-              colors.success.border,
-              'rounded-md'
-            )}
+                'inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-medium border',
+                colors.success.light,
+                colors.success.text,
+                colors.success.border
+              )}
               role="status"
               aria-label="This proxy is currently active"
             >
@@ -269,64 +249,53 @@ async function handleScriptDelete() {
             </span>
           {/if}
 
-          {#if hasAuthentication()}
-            <span
-              class={cn(
-                badgePatterns.base,
-                'font-medium border',
-                'bg-amber-50 dark:bg-amber-900/20',
-                'text-amber-700 dark:text-amber-300',
-                'border-amber-200 dark:border-amber-800',
-                'rounded-md'
+          {#if pageType === 'POPUP' || pageType === 'QUICK_SWITCH'}
+            <ToggleSwitch
+              checked={proxy.isActive}
+              onchange={(checked) => handleSetProxy(checked, proxy.id)}
+              aria-label={I18nService.getMessage(
+                proxy.isActive ? 'toggleProxyOff' : 'toggleProxyOn',
+                proxy.name
               )}
-              role="status"
-              aria-label="This proxy uses authentication"
-              title={I18nService.getMessage('proxyHasAuth') || 'Authentication configured'}
-            >
-              <Lock size={11} aria-hidden="true" />
-            </span>
+            />
           {/if}
         </div>
-
-        {#if pageType === 'POPUP' || pageType === 'QUICK_SWITCH'}
-          <!-- POPUP & QUICK_SWITCH: Toggle in header -->
-          <ToggleSwitch
-            checked={proxy.isActive}
-            onchange={(checked) => handleSetProxy(checked, proxy.id)}
-            aria-label={I18nService.getMessage(
-            proxy.isActive ? 'toggleProxyOff' : 'toggleProxyOn',
-            proxy.name
-          )}
-          />
-        {/if}
       </div>
 
       <!-- Card Content -->
       {#if pageType !== 'POPUP'}
-        <!-- Full content for OPTIONS/QUICK_SWITCH -->
-        <div
-          class={cn(flexPatterns.col, 'gap-2', viewMode === 'grid' ? 'mb-4 mt-3' : 'mt-2', 'relative z-10')}
-        >
-          <!-- Mode badge -->
-          <div
-            class={cn(
-              badgePatterns.base,
-              'self-start font-medium border rounded-lg shadow-sm backdrop-blur-sm',
-              'transition-all duration-200 hover:shadow-md',
-              modeColors.bg,
-              modeColors.text,
-              modeColors.border
-            )}
-          >
-            <ModeIcon size={13} />
-            <span>{modeLabel}</span>
+        {#if viewMode === 'list'}
+          <div class="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 min-w-0">
+            <span
+              class="inline-flex items-center gap-1 shrink-0 text-slate-600 dark:text-slate-300"
+            >
+              <ModeIcon size={12} />
+              <span>{modeLabel}</span>
+            </span>
+            {#if proxyDesc}
+              <span aria-hidden="true">·</span>
+              <p class="font-mono tabular-nums truncate">{proxyDesc}</p>
+            {/if}
           </div>
+        {:else}
+          <div class="space-y-1.5 min-w-0">
+            <span
+              class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700/80"
+            >
+              <ModeIcon size={12} class="text-slate-500 dark:text-slate-400" />
+              <span>{modeLabel}</span>
+            </span>
 
-          <!-- Description -->
-          {#if proxyDesc}
-            <p class={cn('text-sm truncate', colors.text.muted)}>{proxyDesc}</p>
-          {/if}
-        </div>
+            {#if proxyDesc}
+              <p
+                class="text-xs font-mono tabular-nums truncate text-slate-500 dark:text-slate-400"
+                title={proxyDesc}
+              >
+                {proxyDesc}
+              </p>
+            {/if}
+          </div>
+        {/if}
       {/if}
     </div>
     <!-- End Main Content Wrapper -->
@@ -334,74 +303,81 @@ async function handleScriptDelete() {
     <!-- Actions Section -->
     {#if pageType === 'OPTIONS'}
       {#if viewMode === 'list'}
-        <!-- List View: Actions on right side (vertical layout) -->
-        <div class={cn(flexPatterns.centerVertical, 'gap-3 shrink-0 relative z-10')}>
-          <ToggleSwitch
-            checked={proxy.isActive}
-            onchange={(checked) => handleSetProxy(checked, proxy.id)}
-            aria-label={I18nService.getMessage(
-              proxy.isActive ? 'toggleProxyOff' : 'toggleProxyOn',
-              proxy.name
-            )}
-          />
+        <!-- List View: Actions on right side -->
+        <div class={cn(flexPatterns.centerVertical, 'gap-1.5 shrink-0')}>
+          <div class="mr-1.5">
+            <ToggleSwitch
+              checked={proxy.isActive}
+              onchange={(checked) => handleSetProxy(checked, proxy.id)}
+              aria-label={I18nService.getMessage(
+                proxy.isActive ? 'toggleProxyOff' : 'toggleProxyOn',
+                proxy.name
+              )}
+            />
+          </div>
 
           <Tooltip
             text={proxy.quickSwitch ? 'Remove from Quick Switch' : 'Pin to Quick Switch'}
             position="top"
           >
             <Button
-              color={proxy.quickSwitch ? 'primary' : 'secondary'}
+              color={proxy.quickSwitch ? 'primary' : 'ghost'}
               minimal
+              size="sm"
               onclick={toggleQuickSwitch}
               aria-label={I18nService.getMessage(
                 proxy.quickSwitch ? 'removeFromQuickSwitch' : 'addToQuickSwitch',
                 proxy.name
               )}
-              classes="hover:bg-blue-50 dark:hover:bg-blue-950/20 transition-all"
+              classes={cn(
+                'w-8 h-8 p-0',
+                proxy.quickSwitch && 'bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400'
+              )}
               data-testid={`quick-switch-toggle-${proxy.id}`}
             >
               {#snippet icon()}
-                <Zap
-                  size={16}
-                  class={proxy.quickSwitch ? 'text-blue-600 dark:text-blue-400' : ''}
-                />
+                <Zap size={15} />
               {/snippet}
             </Button>
           </Tooltip>
 
-          <Button
-            color="primary"
-            minimal
-            onclick={() => openEditor(proxy.id)}
-            aria-label={I18nService.getMessage('editConfiguration', proxy.name)}
-            classes="hover:bg-blue-50 dark:hover:bg-blue-950/20 transition-all hover:shadow-md"
-          >
-            {#snippet icon()}
-              <Pencil size={16} />
-            {/snippet}
-            <span class="text-sm font-medium">Edit</span>
-          </Button>
+          <Tooltip text={I18nService.getMessage('edit') || 'Edit'} position="top">
+            <Button
+              color="ghost"
+              minimal
+              size="sm"
+              onclick={() => openEditor(proxy.id)}
+              aria-label={I18nService.getMessage('editConfiguration', proxy.name)}
+              classes="w-8 h-8 p-0"
+            >
+              {#snippet icon()}
+                <Pencil size={15} />
+              {/snippet}
+            </Button>
+          </Tooltip>
 
-          <Button
-            color="error"
-            minimal
-            onclick={confirmDelete}
-            aria-label={I18nService.getMessage('deleteConfiguration', proxy.name)}
-            classes="hover:bg-red-50 dark:hover:bg-red-950/20 transition-all hover:shadow-md"
-            data-testid={`delete-proxy-button-${proxy.id}`}
-          >
-            {#snippet icon()}
-              <Trash size={16} class={cn(colors.danger.text)} />
-            {/snippet}
-            <span class="text-sm font-medium">Delete</span>
-          </Button>
+          <Tooltip text={I18nService.getMessage('delete') || 'Delete'} position="top">
+            <Button
+              color="error"
+              minimal
+              size="sm"
+              onclick={confirmDelete}
+              aria-label={I18nService.getMessage('deleteConfiguration', proxy.name)}
+              classes="w-8 h-8 p-0 text-slate-400 dark:text-slate-500 hover:text-red-600 dark:hover:text-red-400"
+              data-testid={`delete-proxy-button-${proxy.id}`}
+            >
+              {#snippet icon()}
+                <Trash size={15} />
+              {/snippet}
+            </Button>
+          </Tooltip>
         </div>
       {:else}
-        <!-- Grid View: Actions in footer (horizontal layout) -->
+        <!-- Grid View: Compact non-clipping footer -->
         <div
           class={cn(
             flexPatterns.between,
-            'relative z-10 pt-3 border-t',
+            'pt-3 border-t',
             colors.border.default
           )}
         >
@@ -414,55 +390,63 @@ async function handleScriptDelete() {
             )}
           />
 
-          <div class={cn(flexPatterns.centerVertical, 'gap-1.5')}>
+          <div class={cn(flexPatterns.centerVertical, 'gap-1')}>
             <Tooltip
               text={proxy.quickSwitch ? 'Remove from Quick Switch' : 'Pin to Quick Switch'}
               position="top"
             >
               <Button
-                color={proxy.quickSwitch ? 'primary' : 'secondary'}
+                color={proxy.quickSwitch ? 'primary' : 'ghost'}
                 minimal
+                size="sm"
                 onclick={toggleQuickSwitch}
                 aria-label={I18nService.getMessage(
                   proxy.quickSwitch ? 'removeFromQuickSwitch' : 'addToQuickSwitch',
                   proxy.name
                 )}
-                classes="hover:bg-blue-50 dark:hover:bg-blue-950/20 transition-all"
+                classes={cn(
+                  'w-8 h-8 p-0',
+                  proxy.quickSwitch &&
+                    'bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400'
+                )}
                 data-testid={`quick-switch-toggle-${proxy.id}`}
               >
                 {#snippet icon()}
-                  <Zap
-                    size={16}
-                    class={proxy.quickSwitch ? 'text-blue-600 dark:text-blue-400' : ''}
-                  />
+                  <Zap size={15} />
                 {/snippet}
               </Button>
             </Tooltip>
-            <Button
-              color="primary"
-              minimal
-              onclick={() => openEditor(proxy.id)}
-              aria-label={I18nService.getMessage('editConfiguration', proxy.name)}
-              classes="hover:bg-blue-50 dark:hover:bg-blue-950/20 transition-all hover:shadow-md"
-            >
-              {#snippet icon()}
-                <Pencil size={16} />
-              {/snippet}
-              <span class="text-sm font-medium">Edit</span>
-            </Button>
-            <Button
-              color="error"
-              minimal
-              onclick={confirmDelete}
-              aria-label={I18nService.getMessage('deleteConfiguration', proxy.name)}
-              classes="hover:bg-red-50 dark:hover:bg-red-950/20 transition-all hover:shadow-md"
-              data-testid={`delete-proxy-button-${proxy.id}`}
-            >
-              {#snippet icon()}
-                <Trash size={16} class={cn(colors.danger.text)} />
-              {/snippet}
-              <span class="text-sm font-medium">Delete</span>
-            </Button>
+
+            <Tooltip text={I18nService.getMessage('edit') || 'Edit'} position="top">
+              <Button
+                color="ghost"
+                minimal
+                size="sm"
+                onclick={() => openEditor(proxy.id)}
+                aria-label={I18nService.getMessage('editConfiguration', proxy.name)}
+                classes="w-8 h-8 p-0"
+              >
+                {#snippet icon()}
+                  <Pencil size={15} />
+                {/snippet}
+              </Button>
+            </Tooltip>
+
+            <Tooltip text={I18nService.getMessage('delete') || 'Delete'} position="top">
+              <Button
+                color="error"
+                minimal
+                size="sm"
+                onclick={confirmDelete}
+                aria-label={I18nService.getMessage('deleteConfiguration', proxy.name)}
+                classes="w-8 h-8 p-0 text-slate-400 dark:text-slate-500 hover:text-red-600 dark:hover:text-red-400"
+                data-testid={`delete-proxy-button-${proxy.id}`}
+              >
+                {#snippet icon()}
+                  <Trash size={15} />
+                {/snippet}
+              </Button>
+            </Tooltip>
           </div>
         </div>
       {/if}

@@ -59,7 +59,7 @@ function handleKeydown(event: KeyboardEvent) {
   {#if icon}
     {@const Icon = icon}
     <span class={tabIconVariants({ active: isActive })}>
-      <Icon size={18} />
+      <Icon size={16} />
     </span>
   {/if}
   <span class="flex items-center"> {@render children()} </span>

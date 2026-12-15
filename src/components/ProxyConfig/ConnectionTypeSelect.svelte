@@ -133,19 +133,19 @@ function onMenuKeydown(event: KeyboardEvent) {
     data-testid="conn-type-trigger"
     onclick={() => (isOpen = !isOpen)}
     onkeydown={onTriggerKeydown}
-    class="w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-left transition hover:border-slate-400 dark:hover:border-slate-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+    class="w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-left transition-colors hover:border-slate-400 dark:hover:border-slate-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 cursor-pointer"
   >
     <span class="flex items-center gap-2.5 min-w-0">
       <span
-        class="shrink-0 w-8 h-8 rounded-lg bg-linear-to-br from-blue-500 to-indigo-600 text-white flex items-center justify-center"
+        class="shrink-0 w-8 h-8 rounded-lg bg-blue-600 text-white flex items-center justify-center"
       >
         <selected.icon size={16} />
       </span>
       <span class="min-w-0">
-        <span class="block text-sm font-semibold text-slate-800 dark:text-slate-100 truncate">
+        <span class="block text-sm font-semibold text-slate-900 dark:text-slate-100 truncate">
           {selected.label}
         </span>
-        <span class="block text-xs text-slate-600 dark:text-slate-400 truncate">
+        <span class="block text-xs text-slate-500 dark:text-slate-400 truncate">
           {selected.desc}
         </span>
       </span>
@@ -164,7 +164,7 @@ function onMenuKeydown(event: KeyboardEvent) {
       aria-label={I18nService.getMessage('connectionType')}
       tabindex="-1"
       onkeydown={onMenuKeydown}
-      class="absolute z-30 mt-1.5 w-full max-h-80 overflow-y-auto rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-xl"
+      class="absolute z-30 mt-1.5 w-full max-h-80 overflow-y-auto rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-xl py-1"
     >
       {#each items as item (item.key)}
         {@const isSel = !item.route && item.mode === value}
@@ -176,35 +176,37 @@ function onMenuKeydown(event: KeyboardEvent) {
           data-testid="segment-{item.key}"
           onclick={() => pick(item)}
           class={cn(
-            'w-full flex items-start gap-3 px-3.5 py-2.5 text-left transition focus:outline-none focus-visible:bg-blue-50 dark:focus-visible:bg-blue-950/30',
-            isSel ? 'bg-blue-50/60 dark:bg-blue-950/20' : 'hover:bg-slate-50 dark:hover:bg-slate-700/40'
+            'w-full flex items-start gap-3 px-3.5 py-2.5 text-left transition-colors cursor-pointer focus:outline-none focus-visible:bg-blue-50 dark:focus-visible:bg-blue-950/40',
+            isSel
+              ? 'bg-blue-50/70 dark:bg-blue-950/30'
+              : 'hover:bg-slate-50 dark:hover:bg-slate-800/60'
           )}
         >
           <span
             class={cn(
               'shrink-0 w-8 h-8 rounded-lg flex items-center justify-center',
               isSel
-                ? 'bg-linear-to-br from-blue-500 to-indigo-600 text-white'
-                : 'bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-300'
+                ? 'bg-blue-600 text-white'
+                : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400'
             )}
           >
             <item.icon size={16} />
           </span>
           <span class="min-w-0 flex-1">
             <span class="flex items-center gap-1.5">
-              <span class="text-sm font-semibold text-slate-800 dark:text-slate-100">
+              <span class="text-sm font-semibold text-slate-900 dark:text-slate-100">
                 {item.label}
               </span>
               {#if item.sub}
-                <span class="text-[11px] text-slate-500 dark:text-slate-500">· {item.sub}</span>
+                <span class="text-xs text-slate-500 dark:text-slate-400">· {item.sub}</span>
               {/if}
             </span>
-            <span class="block text-xs text-slate-600 dark:text-slate-400">{item.desc}</span>
+            <span class="block text-xs text-slate-500 dark:text-slate-400">{item.desc}</span>
           </span>
           {#if isSel}
             <Check size={16} class="shrink-0 mt-0.5 text-blue-600 dark:text-blue-400" />
           {:else if item.route}
-            <span class="shrink-0 mt-0.5 text-slate-300 dark:text-slate-600" aria-hidden="true"
+            <span class="shrink-0 mt-0.5 text-slate-400 dark:text-slate-500" aria-hidden="true"
               >→</span
             >
           {/if}
