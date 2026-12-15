@@ -316,14 +316,14 @@ const intervalOptions: { value: number; label: string }[] = [
 <div class="space-y-4">
   <!-- Section Header -->
   <div class="flex items-center justify-between">
-    <div class="flex items-center gap-3">
+    <div class="flex items-center gap-2.5">
       <div class={cyanIconBadge.wrapper()}>
         <div class={cyanIconBadge.badge()}>
-          <Rss size={18} class="text-white" />
+          <Rss size={15} />
         </div>
       </div>
       <div>
-        <Text weight="semibold" classes="text-slate-800 dark:text-slate-200">
+        <Text weight="semibold" size="sm" classes="text-slate-900 dark:text-slate-100">
           {I18nService.getMessage('subscriptions')}
         </Text>
         <Text size="xs" color="muted">{I18nService.getMessage('subscriptionsDescription')}</Text>
@@ -332,46 +332,40 @@ const intervalOptions: { value: number; label: string }[] = [
     {#if !isAdding}
       <Button
         onclick={handleStartAdd}
-        variant="gradient"
-        gradient="cyan"
+        color="secondary"
         size="sm"
         data-testid="add-subscription-btn"
       >
         {#snippet icon()}
-          <Plus size={16} />
+          <Plus size={14} />
         {/snippet}
         {I18nService.getMessage('addSubscription')}
       </Button>
     {:else if isEditing}
-      <Text size="sm" color="muted" classes="italic">
-        {I18nService.getMessage('editSubscription')}
-      </Text>
+      <Text size="xs" color="muted">{I18nService.getMessage('editSubscription')}</Text>
     {/if}
   </div>
 
   <!-- Add Subscription Form -->
   {#if isAdding}
     <div class={cyanSection.wrapper()}>
-      <div class={cyanSection.background()}></div>
-      <div class={cyanSection.accentBar()}></div>
-
       <div class={cyanSection.content()}>
         <div class="space-y-4">
           <!-- Name -->
           <div>
             <label
               for="sub-name"
-              class="block text-sm font-medium text-slate-600 dark:text-slate-300 mb-1"
+              class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5"
             >
               {I18nService.getMessage('subscriptionName')}
-              <span class="text-cyan-500">*</span>
+              <span class="text-red-500">*</span>
             </label>
             <input
               id="sub-name"
               type="text"
               bind:value={formName}
               placeholder={I18nService.getMessage('subscriptionNamePlaceholder')}
-              class={formInputVariants({ state: 'cyan' })}
+              class={formInputVariants({ state: 'default' })}
               data-testid="subscription-name-input"
             >
           </div>
@@ -380,17 +374,17 @@ const intervalOptions: { value: number; label: string }[] = [
           <div>
             <label
               for="sub-url"
-              class="block text-sm font-medium text-slate-600 dark:text-slate-300 mb-1"
+              class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5"
             >
               {I18nService.getMessage('subscriptionUrl')}
-              <span class="text-cyan-500">*</span>
+              <span class="text-red-500">*</span>
             </label>
             <input
               id="sub-url"
               type="url"
               bind:value={formUrl}
               placeholder="https://example.com/rules.txt"
-              class={formInputVariants({ state: 'cyan', variant: 'mono' })}
+              class={formInputVariants({ state: 'default', variant: 'mono' })}
               data-testid="subscription-url-input"
             >
           </div>
@@ -400,14 +394,14 @@ const intervalOptions: { value: number; label: string }[] = [
             <div>
               <label
                 for="sub-format"
-                class="block text-sm font-medium text-slate-600 dark:text-slate-300 mb-1"
+                class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5"
               >
                 {I18nService.getMessage('subscriptionFormat')}
               </label>
               <select
                 id="sub-format"
                 bind:value={formFormat}
-                class="w-full px-3 py-2.5 bg-white dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-600 rounded-xl text-sm text-slate-900 dark:text-white focus:outline-none focus:border-cyan-500 dark:focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/10 transition-all"
+                class={formInputVariants({ state: 'default' })}
               >
                 {#each formatOptions as opt (opt.value)}
                   <option value={opt.value}>{opt.label}</option>
@@ -418,14 +412,14 @@ const intervalOptions: { value: number; label: string }[] = [
             <div>
               <label
                 for="sub-interval"
-                class="block text-sm font-medium text-slate-600 dark:text-slate-300 mb-1"
+                class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5"
               >
                 {I18nService.getMessage('subscriptionInterval')}
               </label>
               <select
                 id="sub-interval"
                 bind:value={formUpdateInterval}
-                class="w-full px-3 py-2.5 bg-white dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-600 rounded-xl text-sm text-slate-900 dark:text-white focus:outline-none focus:border-cyan-500 dark:focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/10 transition-all"
+                class={formInputVariants({ state: 'default' })}
               >
                 {#each intervalOptions as opt (opt.value)}
                   <option value={opt.value}>{opt.label}</option>
@@ -436,10 +430,10 @@ const intervalOptions: { value: number; label: string }[] = [
 
           <!-- Proxy Selection -->
           <div>
-            <Text weight="medium" size="sm" classes="text-slate-600 dark:text-slate-300 mb-2 block">
+            <Text weight="medium" size="xs" classes="text-slate-700 dark:text-slate-300 mb-2 block">
               {I18nService.getMessage('routeTo')}
             </Text>
-            <div class={sectionInnerContentVariants({ color: 'cyan' })}>
+            <div class={sectionInnerContentVariants({ color: 'slate' })}>
               <ProxySelector
                 proxyType={formProxyType}
                 proxyId={formProxyId}
@@ -453,27 +447,27 @@ const intervalOptions: { value: number; label: string }[] = [
           <!-- Warning (e.g., HTTP URL) -->
           {#if formWarning}
             <div
-              class="flex items-center gap-2 p-3 bg-amber-50 dark:bg-amber-900/20 rounded-lg border border-amber-200 dark:border-amber-800"
+              class="flex items-center gap-2 p-3 bg-amber-50 dark:bg-amber-950/30 rounded-lg border border-amber-200 dark:border-amber-800/70"
             >
-              <AlertCircle size={16} class="text-amber-500 shrink-0" />
-              <Text size="sm" classes="text-amber-600 dark:text-amber-400">{formWarning}</Text>
+              <AlertCircle size={15} class="text-amber-600 dark:text-amber-400 shrink-0" />
+              <Text size="xs" classes="text-amber-700 dark:text-amber-300">{formWarning}</Text>
             </div>
           {/if}
 
           <!-- Error -->
           {#if formError}
             <div
-              class="flex items-center gap-2 p-3 bg-red-50 dark:bg-red-900/20 rounded-lg border border-red-200 dark:border-red-800"
+              class="flex items-center gap-2 p-3 bg-red-50 dark:bg-red-950/30 rounded-lg border border-red-200 dark:border-red-800/70"
             >
-              <AlertCircle size={16} class="text-red-500 shrink-0" />
-              <Text size="sm" classes="text-red-600 dark:text-red-400">{formError}</Text>
+              <AlertCircle size={15} class="text-red-600 dark:text-red-400 shrink-0" />
+              <Text size="xs" classes="text-red-700 dark:text-red-300">{formError}</Text>
             </div>
           {/if}
 
           <!-- Actions -->
-          <div class="flex items-center justify-end gap-3 pt-1">
+          <div class="flex items-center justify-end gap-2 pt-1">
             <Button
-              color="secondary"
+              color="ghost"
               onclick={handleCancelAdd}
               disabled={formLoading}
               data-testid="subscription-cancel-btn"
@@ -483,18 +477,21 @@ const intervalOptions: { value: number; label: string }[] = [
             <Button
               onclick={handleAdd}
               disabled={formLoading}
-              variant="gradient"
-              gradient="cyan"
+              color="primary"
               data-testid="subscription-add-btn"
             >
               {#snippet icon()}
                 {#if formLoading}
-                  <Loader2 size={16} class="animate-spin" />
+                  <Loader2 size={15} class="animate-spin" />
                 {:else}
-                  <Check size={16} />
+                  <Check size={15} />
                 {/if}
               {/snippet}
-              {formLoading ? I18nService.getMessage('subscriptionFetching') : isEditing ? I18nService.getMessage('saveSubscription') : I18nService.getMessage('addSubscription')}
+              {formLoading
+                ? I18nService.getMessage('subscriptionFetching')
+                : isEditing
+                  ? I18nService.getMessage('saveSubscription')
+                  : I18nService.getMessage('addSubscription')}
             </Button>
           </div>
         </div>
@@ -504,128 +501,109 @@ const intervalOptions: { value: number; label: string }[] = [
 
   <!-- Subscription List -->
   {#if subscriptions.length > 0}
-    <div class="space-y-3" role="list">
+    <div class="space-y-2.5" role="list">
       {#each subscriptions as sub (sub.id)}
         {@const isRefreshing = refreshingIds.has(sub.id)}
         <div
           role="listitem"
-          class="group relative overflow-hidden rounded-xl transition-all duration-300 hover:shadow-md"
-          class:opacity-50={!sub.enabled}
+          class="group relative overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-slate-300 dark:hover:border-slate-700 transition-colors"
+          class:opacity-55={!sub.enabled}
         >
-          <!-- Background -->
-          <div
-            class="absolute inset-0 bg-linear-to-r from-white via-white to-slate-50 dark:from-slate-800 dark:via-slate-800 dark:to-slate-700"
-          ></div>
-
-          <!-- Accent bar -->
-          <div
-            class="absolute left-0 top-0 bottom-0 w-1 bg-linear-to-b from-cyan-500 to-blue-500 transition-opacity"
-            class:opacity-100={sub.enabled}
-            class:opacity-40={!sub.enabled}
-          ></div>
-
-          <!-- Error overlay -->
-          {#if sub.lastError}
+          <div class="px-3.5 py-3 flex items-center gap-3">
+            <!-- Icon -->
             <div
-              class="absolute top-0 left-0 right-0 h-0.5 bg-linear-to-r from-red-500 to-orange-500"
-            ></div>
-          {/if}
+              class="shrink-0 w-8 h-8 rounded-lg bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 flex items-center justify-center"
+            >
+              <Globe size={16} />
+            </div>
 
-          <!-- Content -->
-          <div
-            class="relative p-4 pl-5 border border-l-0 rounded-xl rounded-l-none border-slate-200/80 dark:border-slate-700/50"
-          >
-            <div class="flex items-center gap-4">
-              <!-- Icon -->
-              <div class="shrink-0 p-2 rounded-lg bg-cyan-100 dark:bg-cyan-900/30">
-                <Globe size={18} class="text-cyan-600 dark:text-cyan-400" />
-              </div>
-
-              <!-- Info -->
-              <div class="flex-1 min-w-0">
-                <div class="flex items-center gap-2 flex-wrap">
-                  <Text weight="semibold" size="sm" classes="text-slate-800 dark:text-slate-200">
-                    {sub.name}
-                  </Text>
-                  {#if sub.ruleCount !== undefined}
-                    <span
-                      class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-semibold text-white bg-linear-to-r from-cyan-500 to-blue-500"
-                    >
-                      {sub.ruleCount}
-                      {I18nService.getMessage('rules')}
-                    </span>
-                  {/if}
-                </div>
-
-                <div class="flex items-center gap-3 mt-1">
-                  <code class="text-xs text-slate-500 dark:text-slate-300 truncate max-w-xs">
-                    {sub.url}
-                  </code>
-                </div>
-
-                <div class="flex items-center gap-3 mt-1.5">
-                  <span class="flex items-center gap-1 text-xs text-slate-400">
-                    <Clock size={12} />
-                    {formatLastUpdated(sub.lastUpdated)}
+            <!-- Info -->
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <Text weight="semibold" size="sm" classes="text-slate-900 dark:text-slate-100">
+                  {sub.name}
+                </Text>
+                {#if sub.ruleCount !== undefined}
+                  <span
+                    class="inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium tabular-nums bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300"
+                  >
+                    {sub.ruleCount}
+                    {I18nService.getMessage('rules')}
                   </span>
-                  {#if sub.lastError}
-                    <span class="flex items-center gap-1 text-xs text-red-500">
-                      <AlertCircle size={12} />
-                      {sub.lastError}
-                    </span>
-                  {/if}
-                </div>
+                {/if}
               </div>
 
-              <!-- Actions -->
-              <div
-                class="flex items-center gap-2 opacity-60 group-hover:opacity-100 transition-opacity"
-              >
+              <div class="flex items-center gap-3 mt-0.5">
+                <code class="text-xs text-slate-500 dark:text-slate-400 truncate max-w-xs">
+                  {sub.url}
+                </code>
+              </div>
+
+              <div class="flex items-center gap-3 mt-1">
+                <span class="flex items-center gap-1 text-xs text-slate-400 dark:text-slate-500">
+                  <Clock size={12} />
+                  {formatLastUpdated(sub.lastUpdated)}
+                </span>
+                {#if sub.lastError}
+                  <span class="flex items-center gap-1 text-xs text-red-600 dark:text-red-400">
+                    <AlertCircle size={12} />
+                    {sub.lastError}
+                  </span>
+                {/if}
+              </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="flex items-center gap-1 shrink-0">
+              <div class="mr-1">
                 <ToggleSwitch
                   checked={sub.enabled}
                   onchange={(checked) => handleToggle(sub.id, checked)}
                 />
-
-                <Button
-                  onclick={() => handleStartEdit(sub)}
-                  color="ghost"
-                  variant="minimal"
-                  aria-label={I18nService.getMessage('editSubscription')}
-                  classes="p-2 min-w-10 min-h-10 text-slate-400 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950/30"
-                  data-testid="edit-subscription-btn-{sub.id}"
-                >
-                  {#snippet icon()}
-                    <Pencil size={16} />
-                  {/snippet}
-                </Button>
-
-                <Button
-                  onclick={() => handleRefresh(sub)}
-                  color="ghost"
-                  variant="minimal"
-                  disabled={isRefreshing}
-                  aria-label={I18nService.getMessage('refreshSubscription')}
-                  classes="p-2 min-w-10 min-h-10 text-slate-400 hover:text-cyan-600 hover:bg-cyan-50 dark:hover:bg-cyan-950/30"
-                  data-testid="refresh-subscription-btn-{sub.id}"
-                >
-                  {#snippet icon()}
-                    <RefreshCw size={16} class={isRefreshing ? 'animate-spin' : ''} />
-                  {/snippet}
-                </Button>
-
-                <Button
-                  onclick={() => confirmDelete(sub)}
-                  color="ghost"
-                  variant="minimal"
-                  aria-label={I18nService.getMessage('deleteSubscription')}
-                  classes="p-2 min-w-10 min-h-10 text-slate-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30"
-                  data-testid="delete-subscription-btn-{sub.id}"
-                >
-                  {#snippet icon()}
-                    <Trash size={16} />
-                  {/snippet}
-                </Button>
               </div>
+
+              <Button
+                onclick={() => handleStartEdit(sub)}
+                color="ghost"
+                variant="minimal"
+                size="sm"
+                aria-label={I18nService.getMessage('editSubscription')}
+                classes="w-8 h-8 p-0 text-slate-400 hover:text-slate-900 dark:hover:text-slate-100"
+                data-testid="edit-subscription-btn-{sub.id}"
+              >
+                {#snippet icon()}
+                  <Pencil size={14} />
+                {/snippet}
+              </Button>
+
+              <Button
+                onclick={() => handleRefresh(sub)}
+                color="ghost"
+                variant="minimal"
+                size="sm"
+                disabled={isRefreshing}
+                aria-label={I18nService.getMessage('refreshSubscription')}
+                classes="w-8 h-8 p-0 text-slate-400 hover:text-blue-600 dark:hover:text-blue-400"
+                data-testid="refresh-subscription-btn-{sub.id}"
+              >
+                {#snippet icon()}
+                  <RefreshCw size={14} class={isRefreshing ? 'animate-spin' : ''} />
+                {/snippet}
+              </Button>
+
+              <Button
+                onclick={() => confirmDelete(sub)}
+                color="error"
+                variant="minimal"
+                size="sm"
+                aria-label={I18nService.getMessage('deleteSubscription')}
+                classes="w-8 h-8 p-0 text-slate-400 hover:text-red-600 dark:hover:text-red-400"
+                data-testid="delete-subscription-btn-{sub.id}"
+              >
+                {#snippet icon()}
+                  <Trash size={14} />
+                {/snippet}
+              </Button>
             </div>
           </div>
         </div>
@@ -634,10 +612,9 @@ const intervalOptions: { value: number; label: string }[] = [
   {:else if !isAdding}
     <!-- Empty State -->
     <div class={emptyState.wrapper()}>
-      <div class={emptyState.background()}></div>
       <div class={emptyState.content()}>
         <div class={emptyState.iconWrapper()}>
-          <Rss size={32} class="text-slate-400 dark:text-slate-500" />
+          <Rss size={24} />
         </div>
         <h3 class={emptyState.title()}>{I18nService.getMessage('noSubscriptions')}</h3>
         <p class={emptyState.description()}>
@@ -645,12 +622,12 @@ const intervalOptions: { value: number; label: string }[] = [
         </p>
         <Button
           onclick={handleStartAdd}
-          variant="gradient"
-          gradient="cyan"
+          color="primary"
+          size="sm"
           data-testid="add-subscription-empty-btn"
         >
           {#snippet icon()}
-            <Plus size={18} />
+            <Plus size={15} />
           {/snippet}
           {I18nService.getMessage('addSubscription')}
         </Button>

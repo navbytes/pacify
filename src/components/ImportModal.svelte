@@ -6,22 +6,11 @@ import { detectCurrentProxy, ImportService } from '@/services/import'
 import { SettingsWriter } from '@/services/SettingsWriter'
 import { settingsStore } from '@/stores/settingsStore'
 import { toastStore } from '@/stores/toastStore'
-import { flexPatterns, modalVariants } from '@/utils/classPatterns'
+import { flexPatterns, inputVariants } from '@/utils/classPatterns'
 import { cn } from '@/utils/cn'
-import {
-  AlertTriangle,
-  Check,
-  Copy,
-  Download,
-  FileText,
-  Power,
-  Radar,
-  Upload,
-  X,
-} from '@/utils/icons'
-import { modalFocus } from '@/utils/modalFocus'
-import { colors } from '@/utils/theme'
+import { AlertTriangle, Check, Copy, Download, FileText, Power, Radar, Upload } from '@/utils/icons'
 import Button from './Button.svelte'
+import Modal from './Modal.svelte'
 import Text from './Text.svelte'
 
 interface Props {
@@ -59,7 +48,6 @@ function sourceLabel(source: ImportSourceType): string {
 
 function resolveError(error: unknown): string {
   const key = error instanceof Error ? error.message : 'importFailed'
-  // Messages thrown by ImportService are i18n keys; getMessage falls back to the key.
   return I18nService.getMessage(key)
 }
 
@@ -140,7 +128,6 @@ async function handleConfirm() {
   isBusy = true
   try {
     committed = await ImportService.commit(result, strategy)
-    // Keep Chrome's live proxy in sync with the freshly written settings.
     await settingsStore.reconcileActiveProxy()
     await onImported()
     step = 'done'
@@ -172,306 +159,253 @@ function handleBack() {
   errorMessage = ''
 }
 
-function handleKeydown(event: KeyboardEvent) {
-  if (event.key === 'Escape') onClose()
-}
-
-function handleBackdropClick(event: MouseEvent) {
-  if (event.target === event.currentTarget) onClose()
-}
-
 let warnings = $derived(result?.report.warnings ?? [])
 let skippedCount = $derived(warnings.filter((w) => w.level === 'skipped').length)
 </script>
 
-<div
-  class={cn(modalVariants.overlay(), flexPatterns.center)}
-  onclick={handleBackdropClick}
-  onkeydown={handleKeydown}
-  role="dialog"
-  aria-modal="true"
-  aria-labelledby="import-dialog-title"
-  tabindex="-1"
+<Modal
+  title={I18nService.getMessage('importTitle')}
+  subtitle={I18nService.getMessage('importSubtitle')}
+  titleId="import-dialog-title"
+  size="lg"
+  {onClose}
+  closeTestId="import-close-btn"
 >
-  <div
-    class={cn(modalVariants.content({ size: 'lg' }), 'mx-4 animate-scale-in')}
-    use:modalFocus
-    tabindex="-1"
-  >
-    <!-- Header -->
-    <div class={cn(modalVariants.header(), 'items-start justify-between')}>
-      <div class={cn(flexPatterns.start, 'gap-3')}>
-        <div
-          class="shrink-0 w-10 h-10 rounded-full flex items-center justify-center bg-blue-100 dark:bg-blue-900/40"
-        >
-          <Upload size={20} class="text-blue-600 dark:text-blue-300" />
-        </div>
-        <div>
-          <h3 id="import-dialog-title" class={cn('text-lg font-semibold', colors.text.default)}>
-            {I18nService.getMessage('importTitle')}
-          </h3>
-          <Text as="p" size="sm" color="muted">{I18nService.getMessage('importSubtitle')}</Text>
-        </div>
-      </div>
+  {#snippet icon()}
+    <Upload size={18} />
+  {/snippet}
+
+  {#if step === 'input'}
+    <Text as="p" size="sm" color="muted" classes="mb-4">
+      {I18nService.getMessage('importInputHelp')}
+    </Text>
+
+    <!-- File upload + detect current browser proxy -->
+    <div class="flex flex-wrap gap-2.5">
+      <Button color="secondary" onclick={() => fileInput?.click()} data-testid="import-file-btn">
+        {#snippet icon()}
+          <FileText size={16} />
+        {/snippet}
+        {I18nService.getMessage('importChooseFile')}
+      </Button>
       <Button
-        onclick={onClose}
-        color="ghost"
-        variant="minimal"
-        aria-label={I18nService.getMessage('close')}
-        classes={cn(colors.icon.muted, 'p-2 min-w-10 min-h-10')}
-        data-testid="import-close-btn"
+        color="secondary"
+        onclick={handleDetectCurrent}
+        disabled={isBusy}
+        data-testid="import-detect-current-btn"
       >
         {#snippet icon()}
-          <X size={20} />
+          <Radar size={16} />
         {/snippet}
+        {I18nService.getMessage('importDetectCurrent')}
       </Button>
     </div>
+    <input
+      bind:this={fileInput}
+      type="file"
+      accept=".json,.bak,.pac,application/json,text/plain"
+      onchange={handleFile}
+      class="hidden"
+      aria-label={I18nService.getMessage('importChooseFile')}
+      data-testid="import-file-input"
+    >
 
-    <!-- Body -->
-    <div class={modalVariants.body()}>
-      {#if step === 'input'}
-        <Text as="p" size="sm" color="muted" classes="mb-4">
-          {I18nService.getMessage('importInputHelp')}
+    <!-- Paste fallback -->
+    <div class="mt-5">
+      <label
+        for="import-paste-input"
+        class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5"
+      >
+        {I18nService.getMessage('importPasteLabel')}
+      </label>
+      <textarea
+        id="import-paste-input"
+        bind:value={rawText}
+        rows="6"
+        placeholder={I18nService.getMessage('importPastePlaceholder')}
+        class={cn(inputVariants({ size: 'md' }), 'font-mono text-xs')}
+        data-testid="import-paste-input"
+      ></textarea>
+    </div>
+  {:else if step === 'preview' && result}
+    <!-- Summary -->
+    <div
+      class="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 p-4 mb-4"
+    >
+      <div class={cn(flexPatterns.centerVertical, 'gap-2 mb-1.5')}>
+        <Check size={16} class="text-emerald-600 dark:text-emerald-400" />
+        <Text size="sm" weight="semibold">
+          {I18nService.getMessage('importDetected', sourceLabel(result.report.source))}
         </Text>
+      </div>
+      <Text as="p" size="xs" color="muted">
+        {I18nService.getMessage('importSummary', [
+          String(result.report.proxyCount),
+          String(result.report.ruleCount),
+        ])}
+      </Text>
+    </div>
 
-        <!-- File upload + detect current browser proxy -->
-        <div class="flex flex-wrap gap-3">
-          <Button
-            color="secondary"
-            onclick={() => fileInput?.click()}
-            data-testid="import-file-btn"
-          >
-            {#snippet icon()}
-              <FileText size={18} />
-            {/snippet}
-            {I18nService.getMessage('importChooseFile')}
-          </Button>
-          <Button
-            color="secondary"
-            onclick={handleDetectCurrent}
-            disabled={isBusy}
-            data-testid="import-detect-current-btn"
-          >
-            {#snippet icon()}
-              <Radar size={18} />
-            {/snippet}
-            {I18nService.getMessage('importDetectCurrent')}
-          </Button>
-        </div>
-        <input
-          bind:this={fileInput}
-          type="file"
-          accept=".json,.bak,.pac,application/json,text/plain"
-          onchange={handleFile}
-          class="hidden"
-          aria-label={I18nService.getMessage('importChooseFile')}
-          data-testid="import-file-input"
-        >
-
-        <!-- Paste fallback -->
-        <div class="mt-5">
-          <Text as="label" size="sm" weight="medium" classes="block mb-1">
-            {I18nService.getMessage('importPasteLabel')}
-          </Text>
-          <textarea
-            bind:value={rawText}
-            rows="6"
-            placeholder={I18nService.getMessage('importPastePlaceholder')}
-            class="w-full px-3 py-2 font-mono text-xs bg-white dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-600 rounded-lg text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:border-blue-500 transition-colors"
-            data-testid="import-paste-input"
-          ></textarea>
-          <div class="mt-2 flex justify-end">
-            <Button
-              color="primary"
-              onclick={handleParseText}
-              disabled={isBusy}
-              data-testid="import-parse-btn"
-            >
-              {I18nService.getMessage('importPreviewBtn')}
-            </Button>
-          </div>
-        </div>
-      {:else if step === 'preview' && result}
-        <!-- Summary -->
-        <div class="rounded-lg border border-slate-200 dark:border-slate-700 p-4 mb-4">
-          <div class={cn(flexPatterns.start, 'gap-2 mb-3')}>
-            <Check size={18} class="text-emerald-500" />
-            <Text weight="semibold">
-              {I18nService.getMessage('importDetected', sourceLabel(result.report.source))}
-            </Text>
-          </div>
-          <Text as="p" size="sm" color="muted">
-            {I18nService.getMessage('importSummary', [
-              String(result.report.proxyCount),
-              String(result.report.ruleCount),
+    <!-- Warnings / skipped -->
+    {#if warnings.length > 0}
+      <div
+        class="rounded-xl border border-amber-200 dark:border-amber-800/60 bg-amber-50 dark:bg-amber-950/30 p-4 mb-4"
+      >
+        <div class={cn(flexPatterns.centerVertical, 'gap-2 mb-2')}>
+          <AlertTriangle size={15} class="text-amber-600 dark:text-amber-400" />
+          <Text size="xs" weight="semibold" classes="text-amber-800 dark:text-amber-300">
+            {I18nService.getMessage('importWarningsTitle', [
+              String(warnings.length),
+              String(skippedCount),
             ])}
           </Text>
         </div>
-
-        <!-- Warnings / skipped -->
-        {#if warnings.length > 0}
-          <div
-            class="rounded-lg border border-amber-200 dark:border-amber-800/40 bg-amber-50 dark:bg-amber-950/20 p-4 mb-4"
+        <ul class="space-y-1 max-h-40 overflow-y-auto">
+          {#each warnings as warning, i (i)}
+            <li class="text-xs text-amber-800 dark:text-amber-200">
+              <span class="font-medium">{warning.context}:</span>
+              {warning.message}
+            </li>
+          {/each}
+        </ul>
+        <div class="mt-3 flex justify-end">
+          <Button
+            color="ghost"
+            variant="minimal"
+            size="sm"
+            onclick={handleCopyReport}
+            data-testid="import-copy-report-btn"
           >
-            <div class={cn(flexPatterns.start, 'gap-2 mb-2')}>
-              <AlertTriangle size={16} class="text-amber-500" />
-              <Text size="sm" weight="medium" classes="text-amber-700 dark:text-amber-300">
-                {I18nService.getMessage('importWarningsTitle', [
-                  String(warnings.length),
-                  String(skippedCount),
-                ])}
-              </Text>
-            </div>
-            <ul class="space-y-1 max-h-40 overflow-y-auto">
-              {#each warnings as warning, i (i)}
-                <li class="text-xs text-amber-800 dark:text-amber-200">
-                  <span class="font-medium">{warning.context}:</span>
-                  {warning.message}
-                </li>
-              {/each}
-            </ul>
-            <div class="mt-3 flex justify-end">
-              <Button
-                color="ghost"
-                variant="minimal"
-                onclick={handleCopyReport}
-                data-testid="import-copy-report-btn"
-              >
-                {#snippet icon()}
-                  <Copy size={14} />
-                {/snippet}
-                {I18nService.getMessage('importCopyReport')}
-              </Button>
-            </div>
-          </div>
-        {/if}
-
-        <!-- Strategy -->
-        <fieldset class="mb-4">
-          <legend class="text-sm font-medium mb-2">
-            {I18nService.getMessage('importStrategyLabel')}
-          </legend>
-          <label class="flex items-center gap-2 mb-1 cursor-pointer">
-            <input
-              type="radio"
-              value="merge"
-              bind:group={strategy}
-              data-testid="import-strategy-merge"
-            >
-            <Text size="sm">{I18nService.getMessage('importStrategyMerge')}</Text>
-          </label>
-          <label class="flex items-center gap-2 cursor-pointer">
-            <input
-              type="radio"
-              value="replace"
-              bind:group={strategy}
-              data-testid="import-strategy-replace"
-            >
-            <Text size="sm">{I18nService.getMessage('importStrategyReplace')}</Text>
-          </label>
-        </fieldset>
-
-        <!-- Pre-import backup nudge -->
-        <div
-          class="rounded-lg bg-slate-50 dark:bg-slate-800/50 p-3 flex items-center justify-between gap-3"
-        >
-          <Text size="xs" color="muted">
-            {backupDone
-              ? I18nService.getMessage('importBackupDone')
-              : I18nService.getMessage('importBackupHint')}
-          </Text>
-          <Button color="secondary" onclick={handleBackup} data-testid="import-backup-btn">
             {#snippet icon()}
-              <Download size={16} />
+              <Copy size={13} />
             {/snippet}
-            {I18nService.getMessage('backupSettings')}
+            {I18nService.getMessage('importCopyReport')}
           </Button>
         </div>
-      {:else if step === 'done'}
-        <div class="text-center py-6">
-          <div
-            class="mx-auto w-12 h-12 rounded-full bg-emerald-100 dark:bg-emerald-900/40 flex items-center justify-center mb-3"
-          >
-            <Check size={24} class="text-emerald-600 dark:text-emerald-300" />
-          </div>
-          <Text weight="semibold" classes="block mb-1">
-            {I18nService.getMessage('importDoneTitle')}
-          </Text>
-          {#if result}
-            <Text as="p" size="sm" color="muted">
-              {I18nService.getMessage('importDoneSummary', String(result.report.proxyCount))}
-            </Text>
-          {/if}
-          {#if activatable}
-            <Text as="p" size="sm" color="muted" classes="mt-3">
-              {I18nService.getMessage('importActivateHint')}
-            </Text>
-          {/if}
-        </div>
-      {/if}
+      </div>
+    {/if}
 
-      {#if errorMessage}
-        <div class="mt-3 rounded-md bg-red-50 dark:bg-red-950/30 p-3" role="alert">
-          <Text as="p" size="sm" classes="text-red-700 dark:text-red-300">{errorMessage}</Text>
-        </div>
+    <!-- Strategy -->
+    <fieldset class="mb-4 space-y-1.5">
+      <legend class="text-xs font-medium text-slate-700 dark:text-slate-300 mb-2">
+        {I18nService.getMessage('importStrategyLabel')}
+      </legend>
+      <label class="flex items-center gap-2 cursor-pointer">
+        <input
+          type="radio"
+          value="merge"
+          bind:group={strategy}
+          class="accent-blue-600"
+          data-testid="import-strategy-merge"
+        >
+        <Text size="sm">{I18nService.getMessage('importStrategyMerge')}</Text>
+      </label>
+      <label class="flex items-center gap-2 cursor-pointer">
+        <input
+          type="radio"
+          value="replace"
+          bind:group={strategy}
+          class="accent-blue-600"
+          data-testid="import-strategy-replace"
+        >
+        <Text size="sm">{I18nService.getMessage('importStrategyReplace')}</Text>
+      </label>
+    </fieldset>
+
+    <!-- Pre-import backup nudge -->
+    <div
+      class="rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800 p-3 flex items-center justify-between gap-3"
+    >
+      <Text size="xs" color="muted">
+        {backupDone
+          ? I18nService.getMessage('importBackupDone')
+          : I18nService.getMessage('importBackupHint')}
+      </Text>
+      <Button color="secondary" size="sm" onclick={handleBackup} data-testid="import-backup-btn">
+        {#snippet icon()}
+          <Download size={14} />
+        {/snippet}
+        {I18nService.getMessage('backupSettings')}
+      </Button>
+    </div>
+  {:else if step === 'done'}
+    <div class="text-center py-6">
+      <div
+        class="mx-auto w-11 h-11 rounded-full bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800/60 flex items-center justify-center mb-3"
+      >
+        <Check size={20} class="text-emerald-600 dark:text-emerald-400" />
+      </div>
+      <Text weight="semibold" classes="block mb-1">
+        {I18nService.getMessage('importDoneTitle')}
+      </Text>
+      {#if result}
+        <Text as="p" size="sm" color="muted">
+          {I18nService.getMessage('importDoneSummary', String(result.report.proxyCount))}
+        </Text>
+      {/if}
+      {#if activatable}
+        <Text as="p" size="sm" color="muted" classes="mt-2">
+          {I18nService.getMessage('importActivateHint')}
+        </Text>
       {/if}
     </div>
+  {/if}
 
-    <!-- Footer -->
-    <div class={modalVariants.footer()}>
-      {#if step === 'preview'}
-        <Button color="secondary" onclick={handleBack} data-testid="import-back-btn">
-          {I18nService.getMessage('back')}
+  {#if errorMessage}
+    <div
+      class="mt-3 rounded-xl border border-red-200 dark:border-red-800/70 bg-red-50 dark:bg-red-950/30 p-3"
+      role="alert"
+    >
+      <Text as="p" size="xs" classes="text-red-700 dark:text-red-300 font-medium"
+        >{errorMessage}</Text
+      >
+    </div>
+  {/if}
+
+  {#snippet footer()}
+    {#if step === 'preview'}
+      <Button color="ghost" onclick={handleBack} data-testid="import-back-btn">
+        {I18nService.getMessage('back')}
+      </Button>
+      <Button
+        color="primary"
+        onclick={handleConfirm}
+        disabled={isBusy}
+        data-testid="import-confirm-btn"
+      >
+        {I18nService.getMessage('importConfirmBtn')}
+      </Button>
+    {:else if step === 'done'}
+      {#if activatable}
+        <Button color="ghost" onclick={onClose} data-testid="import-done-btn">
+          {I18nService.getMessage('done')}
         </Button>
         <Button
           color="primary"
-          onclick={handleConfirm}
+          onclick={handleActivate}
           disabled={isBusy}
-          data-testid="import-confirm-btn"
+          data-testid="import-activate-btn"
         >
-          {I18nService.getMessage('importConfirmBtn')}
+          {#snippet icon()}
+            <Power size={15} />
+          {/snippet}
+          {I18nService.getMessage('importActivateBtn', activatable.name)}
         </Button>
-      {:else if step === 'done'}
-        {#if activatable}
-          <Button color="secondary" onclick={onClose} data-testid="import-done-btn">
-            {I18nService.getMessage('done')}
-          </Button>
-          <Button
-            color="primary"
-            onclick={handleActivate}
-            disabled={isBusy}
-            data-testid="import-activate-btn"
-          >
-            {#snippet icon()}
-              <Power size={16} />
-            {/snippet}
-            {I18nService.getMessage('importActivateBtn', activatable.name)}
-          </Button>
-        {:else}
-          <Button color="primary" onclick={onClose} data-testid="import-done-btn">
-            {I18nService.getMessage('done')}
-          </Button>
-        {/if}
       {:else}
-        <Button color="secondary" onclick={onClose}>{I18nService.getMessage('cancel')}</Button>
+        <Button color="primary" onclick={onClose} data-testid="import-done-btn">
+          {I18nService.getMessage('done')}
+        </Button>
       {/if}
-    </div>
-  </div>
-</div>
-
-<style>
-@keyframes scale-in {
-  from {
-    transform: scale(0.95);
-    opacity: 0;
-  }
-  to {
-    transform: scale(1);
-    opacity: 1;
-  }
-}
-
-.animate-scale-in {
-  animation: scale-in 0.2s ease-out;
-}
-</style>
+    {:else}
+      <Button color="ghost" onclick={onClose}>{I18nService.getMessage('cancel')}</Button>
+      <Button
+        color="primary"
+        onclick={handleParseText}
+        disabled={isBusy}
+        data-testid="import-parse-btn"
+      >
+        {I18nService.getMessage('importPreviewBtn')}
+      </Button>
+    {/if}
+  {/snippet}
+</Modal>

@@ -1,7 +1,5 @@
 <script lang="ts">
 import BackupRestore from '@/components/BackupRestore.svelte'
-import FlexGroup from '@/components/FlexGroup.svelte'
-import LinkCard from '@/components/LinkCard.svelte'
 import SectionHeader from '@/components/ProxyConfigs/SectionHeader.svelte'
 import Text from '@/components/Text.svelte'
 import ToggleSwitch from '@/components/ToggleSwitch.svelte'
@@ -10,7 +8,6 @@ import { I18nService } from '@/services/i18n/i18nService'
 import { StorageService } from '@/services/StorageService'
 import { settingsStore } from '@/stores/settingsStore'
 import { toastStore } from '@/stores/toastStore'
-import { settingsCardVariants } from '@/utils/classPatterns'
 import {
   Bell,
   BookOpen,
@@ -23,7 +20,6 @@ import {
   HelpCircle,
   Lightbulb,
   Lock,
-  MessageSquare,
   RefreshCw,
   Shield,
   Star,
@@ -37,9 +33,6 @@ let { activeTab = $bindable() }: Props = $props()
 
 let settings = $derived($settingsStore)
 let notificationsEnabled = $state(true)
-
-// Shared card variant for all settings cards
-const settingsCard = settingsCardVariants({ color: 'blue', size: 'md' })
 
 // Load notification preference on mount
 $effect(() => {
@@ -90,220 +83,154 @@ async function handleShowQuickSettingsToggle(checked: boolean) {
 }
 </script>
 
-<div class="py-6 space-y-8">
-  <!-- Proxy Behavior Section (Primary) -->
-  <div>
+<div class="py-7 space-y-8">
+  <!-- Proxy Behavior Section -->
+  <section>
     <SectionHeader
       icon={Shield}
       title={I18nService.getMessage('settingsProxyBehavior')}
       iconColor="blue"
     />
 
-    <!-- Grid layout for proxy behavior cards: strict 2-col so no orphan row -->
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-      <!-- Disable Proxy on Startup Card -->
-      <div class="group {settingsCard.wrapper()}">
-        <!-- Background gradient -->
-        <div class={settingsCard.background()}></div>
-
-        <!-- Decorative elements -->
-        <div></div>
-
-        <!-- Top accent -->
-        <div class={settingsCard.accent()}></div>
-
-        <div class="relative p-5">
-          <FlexGroup
-            direction="horizontal"
-            childrenGap="lg"
-            alignItems="center"
-            justifyContent="between"
+    <div
+      class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 divide-y divide-slate-200 dark:divide-slate-800 shadow-xs overflow-hidden"
+    >
+      <!-- Disable Proxy on Startup -->
+      <div class="px-4 py-3.5 flex items-center justify-between gap-4">
+        <div class="flex items-start gap-3 flex-1 min-w-0">
+          <div
+            class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center shrink-0 mt-0.5"
           >
-            <FlexGroup alignItems="start" childrenGap="sm" classes="flex-1">
-              <div class="relative">
-                <div></div>
-                <div class={settingsCard.icon()}>
-                  <Shield size={22} class="text-white" />
-                </div>
-              </div>
-              <div class="flex-1">
-                <div class="flex items-center gap-2">
-                  <label class="settings-label" for="disableProxyOnStartupToggle">
-                    {I18nService.getMessage('disableProxyOnStartup')}
-                  </label>
-                  <Tooltip text={I18nService.getMessage('tooltipDisableOnStartup')} position="top">
-                    <CircleQuestionMark size={16} class="text-slate-400 dark:text-slate-500" />
-                  </Tooltip>
-                </div>
-                <Text as="p" size="sm" color="muted" classes="mt-1">
-                  {I18nService.getMessage('disableProxyOnStartupDescription')}
-                </Text>
-              </div>
-            </FlexGroup>
-            <ToggleSwitch
-              id="disableProxyOnStartupToggle"
-              checked={settings.disableProxyOnStartup}
-              onchange={handleDisableProxyOnStartupToggle}
-              aria-label="Toggle disable proxy on startup"
-            />
-          </FlexGroup>
+            <Shield size={16} />
+          </div>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-1.5">
+              <label
+                class="text-sm font-medium text-slate-900 dark:text-slate-100 cursor-pointer"
+                for="disableProxyOnStartupToggle"
+              >
+                {I18nService.getMessage('disableProxyOnStartup')}
+              </label>
+              <Tooltip text={I18nService.getMessage('tooltipDisableOnStartup')} position="top">
+                <CircleQuestionMark size={14} class="text-slate-400 dark:text-slate-500" />
+              </Tooltip>
+            </div>
+            <Text as="p" size="xs" color="muted" classes="mt-0.5">
+              {I18nService.getMessage('disableProxyOnStartupDescription')}
+            </Text>
+          </div>
         </div>
+        <ToggleSwitch
+          id="disableProxyOnStartupToggle"
+          checked={settings.disableProxyOnStartup}
+          onchange={handleDisableProxyOnStartupToggle}
+          aria-label="Toggle disable proxy on startup"
+        />
       </div>
 
-      <!-- Auto-reload toggle Card -->
-      <div class="group {settingsCard.wrapper()}">
-        <!-- Background gradient -->
-        <div class={settingsCard.background()}></div>
-
-        <!-- Decorative elements -->
-        <div></div>
-
-        <!-- Top accent -->
-        <div class={settingsCard.accent()}></div>
-
-        <div class="relative p-5">
-          <FlexGroup
-            direction="horizontal"
-            childrenGap="lg"
-            alignItems="center"
-            justifyContent="between"
+      <!-- Auto-reload on proxy switch -->
+      <div class="px-4 py-3.5 flex items-center justify-between gap-4">
+        <div class="flex items-start gap-3 flex-1 min-w-0">
+          <div
+            class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center shrink-0 mt-0.5"
           >
-            <FlexGroup alignItems="start" childrenGap="sm" classes="flex-1">
-              <div class="relative">
-                <div></div>
-                <div class={settingsCard.icon()}>
-                  <RefreshCw size={22} class="text-white" />
-                </div>
-              </div>
-              <div class="flex-1">
-                <div class="flex items-center gap-2">
-                  <label class="settings-label" for="autoReloadToggle">
-                    {I18nService.getMessage('autoReloadOnProxySwitch')}
-                  </label>
-                  <Tooltip text={I18nService.getMessage('tooltipAutoReload')} position="top">
-                    <CircleQuestionMark size={16} class="text-slate-400 dark:text-slate-500" />
-                  </Tooltip>
-                </div>
-                <Text as="p" size="sm" color="muted" classes="mt-1">
-                  {I18nService.getMessage('autoReloadOnProxySwitchDescription')}
-                </Text>
-              </div>
-            </FlexGroup>
-            <ToggleSwitch
-              id="autoReloadToggle"
-              checked={settings.autoReloadOnProxySwitch}
-              onchange={handleAutoReloadToggle}
-              aria-label="Toggle auto-reload on proxy switch"
-            />
-          </FlexGroup>
+            <RefreshCw size={16} />
+          </div>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-1.5">
+              <label
+                class="text-sm font-medium text-slate-900 dark:text-slate-100 cursor-pointer"
+                for="autoReloadToggle"
+              >
+                {I18nService.getMessage('autoReloadOnProxySwitch')}
+              </label>
+              <Tooltip text={I18nService.getMessage('tooltipAutoReload')} position="top">
+                <CircleQuestionMark size={14} class="text-slate-400 dark:text-slate-500" />
+              </Tooltip>
+            </div>
+            <Text as="p" size="xs" color="muted" classes="mt-0.5">
+              {I18nService.getMessage('autoReloadOnProxySwitchDescription')}
+            </Text>
+          </div>
         </div>
+        <ToggleSwitch
+          id="autoReloadToggle"
+          checked={settings.autoReloadOnProxySwitch}
+          onchange={handleAutoReloadToggle}
+          aria-label="Toggle auto-reload on proxy switch"
+        />
       </div>
 
-      <!-- System Notifications Card -->
-      <div class="group {settingsCard.wrapper()}">
-        <!-- Background gradient -->
-        <div class={settingsCard.background()}></div>
-
-        <!-- Decorative elements -->
-        <div></div>
-
-        <!-- Top accent -->
-        <div class={settingsCard.accent()}></div>
-
-        <div class="relative p-5">
-          <FlexGroup
-            direction="horizontal"
-            childrenGap="lg"
-            alignItems="center"
-            justifyContent="between"
+      <!-- System Notifications -->
+      <div class="px-4 py-3.5 flex items-center justify-between gap-4">
+        <div class="flex items-start gap-3 flex-1 min-w-0">
+          <div
+            class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center shrink-0 mt-0.5"
           >
-            <FlexGroup alignItems="start" childrenGap="sm" classes="flex-1">
-              <div class="relative">
-                <div></div>
-                <div class={settingsCard.icon()}>
-                  <Bell size={22} class="text-white" />
-                </div>
-              </div>
-              <div class="flex-1">
-                <div class="flex items-center gap-2">
-                  <label class="settings-label" for="notificationsToggle">
-                    {I18nService.getMessage('systemNotifications')}
-                  </label>
-                  <Tooltip
-                    text={I18nService.getMessage('systemNotificationsTooltip')}
-                    position="top"
-                  >
-                    <CircleQuestionMark size={16} class="text-slate-400 dark:text-slate-500" />
-                  </Tooltip>
-                </div>
-                <Text as="p" size="sm" color="muted" classes="mt-1">
-                  {I18nService.getMessage('systemNotificationsDescription')}
-                </Text>
-              </div>
-            </FlexGroup>
-            <ToggleSwitch
-              id="notificationsToggle"
-              checked={notificationsEnabled}
-              onchange={handleNotificationsToggle}
-              aria-label="Toggle system notifications"
-            />
-          </FlexGroup>
+            <Bell size={16} />
+          </div>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-1.5">
+              <label
+                class="text-sm font-medium text-slate-900 dark:text-slate-100 cursor-pointer"
+                for="notificationsToggle"
+              >
+                {I18nService.getMessage('systemNotifications')}
+              </label>
+              <Tooltip text={I18nService.getMessage('systemNotificationsTooltip')} position="top">
+                <CircleQuestionMark size={14} class="text-slate-400 dark:text-slate-500" />
+              </Tooltip>
+            </div>
+            <Text as="p" size="xs" color="muted" classes="mt-0.5">
+              {I18nService.getMessage('systemNotificationsDescription')}
+            </Text>
+          </div>
         </div>
+        <ToggleSwitch
+          id="notificationsToggle"
+          checked={notificationsEnabled}
+          onchange={handleNotificationsToggle}
+          aria-label="Toggle system notifications"
+        />
       </div>
 
-      <!-- Show Quick Settings Card -->
-      <div class="group {settingsCard.wrapper()}">
-        <!-- Background gradient -->
-        <div class={settingsCard.background()}></div>
-
-        <!-- Decorative elements -->
-        <div></div>
-
-        <!-- Top accent -->
-        <div class={settingsCard.accent()}></div>
-
-        <div class="relative p-5">
-          <FlexGroup
-            direction="horizontal"
-            childrenGap="lg"
-            alignItems="center"
-            justifyContent="between"
+      <!-- Show Quick Settings -->
+      <div class="px-4 py-3.5 flex items-center justify-between gap-4">
+        <div class="flex items-start gap-3 flex-1 min-w-0">
+          <div
+            class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center shrink-0 mt-0.5"
           >
-            <FlexGroup alignItems="start" childrenGap="sm" classes="flex-1">
-              <div class="relative">
-                <div></div>
-                <div class={settingsCard.icon()}>
-                  <Eye size={22} class="text-white" />
-                </div>
-              </div>
-              <div class="flex-1">
-                <div class="flex items-center gap-2">
-                  <label class="settings-label" for="showQuickSettingsToggle">
-                    {I18nService.getMessage('showQuickSettings')}
-                  </label>
-                  <Tooltip text={I18nService.getMessage('showQuickSettingsTooltip')} position="top">
-                    <CircleQuestionMark size={16} class="text-slate-400 dark:text-slate-500" />
-                  </Tooltip>
-                </div>
-                <Text as="p" size="sm" color="muted" classes="mt-1">
-                  {I18nService.getMessage('showQuickSettingsDescription')}
-                </Text>
-              </div>
-            </FlexGroup>
-            <ToggleSwitch
-              id="showQuickSettingsToggle"
-              checked={settings.showQuickSettings}
-              onchange={handleShowQuickSettingsToggle}
-              aria-label="Toggle show quick settings"
-            />
-          </FlexGroup>
+            <Eye size={16} />
+          </div>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-1.5">
+              <label
+                class="text-sm font-medium text-slate-900 dark:text-slate-100 cursor-pointer"
+                for="showQuickSettingsToggle"
+              >
+                {I18nService.getMessage('showQuickSettings')}
+              </label>
+              <Tooltip text={I18nService.getMessage('showQuickSettingsTooltip')} position="top">
+                <CircleQuestionMark size={14} class="text-slate-400 dark:text-slate-500" />
+              </Tooltip>
+            </div>
+            <Text as="p" size="xs" color="muted" classes="mt-0.5">
+              {I18nService.getMessage('showQuickSettingsDescription')}
+            </Text>
+          </div>
         </div>
+        <ToggleSwitch
+          id="showQuickSettingsToggle"
+          checked={settings.showQuickSettings}
+          onchange={handleShowQuickSettingsToggle}
+          aria-label="Toggle show quick settings"
+        />
       </div>
     </div>
-  </div>
+  </section>
 
   <!-- Data Management Section -->
-  <div>
+  <section>
     <SectionHeader
       icon={Database}
       title={I18nService.getMessage('settingsDataManagement')}
@@ -321,82 +248,94 @@ async function handleShowQuickSettingsToggle(checked: boolean) {
         }
       }}
     />
-  </div>
+  </section>
 
-  <!-- Feedback & Rating Section -->
-  <div>
-    <SectionHeader
-      icon={Heart}
-      title={I18nService.getMessage('feedbackAndRating') || 'Feedback & Rating'}
-      iconColor="pink"
-    />
-    <div class="grid-responsive-3">
-      <!-- Rate Extension Card -->
-      <LinkCard
-        href="https://chromewebstore.google.com/detail/pacify-the-proxy-manager/kgepmkaldicdcljckhamnhkigddnbcbd/reviews"
-        icon={Star}
-        label={I18nService.getMessage('rateExtension') || 'Rate Extension'}
-        color="yellow"
-      />
-      <!-- Leave a Review Card -->
-      <LinkCard
-        href="https://chromewebstore.google.com/detail/pacify-the-proxy-manager/kgepmkaldicdcljckhamnhkigddnbcbd/reviews"
-        icon={MessageSquare}
-        label={I18nService.getMessage('leaveReview') || 'Leave a Review'}
-        color="blue"
-      />
-      <!-- Support Project Card -->
-      <LinkCard
-        href="https://github.com/sponsors/navbytes"
-        icon={Heart}
-        label={I18nService.getMessage('supportProject') || 'Support Project'}
-        color="pink"
-      />
-    </div>
-  </div>
-
-  <!-- Help & Resources Section -->
-  <div>
+  <!-- Help & Resources Section (compact, lower visual weight than core settings) -->
+  <section>
     <SectionHeader
       icon={HelpCircle}
       title={I18nService.getMessage('aboutHelpResources')}
       iconColor="slate"
     />
-    <div class="grid-responsive-4">
-      <LinkCard
-        href="https://github.com/navbytes/pacify"
-        icon={ExternalLink}
-        label={I18nService.getMessage('aboutViewOnGithub')}
-        color="blue"
-      />
-      <LinkCard
-        href="https://github.com/navbytes/pacify/issues"
-        icon={Bug}
-        label={I18nService.getMessage('aboutReportIssue')}
-        color="red"
-      />
-      <LinkCard
-        href="https://github.com/navbytes/pacify/issues/new?labels=enhancement&template=feature_request.md"
-        icon={Lightbulb}
-        label={I18nService.getMessage('aboutFeatureRequest')}
-        color="yellow"
-      />
-      <LinkCard
-        href="https://github.com/navbytes/pacify#readme"
-        icon={BookOpen}
-        label={I18nService.getMessage('aboutDocumentation')}
-        color="green"
-      />
-    </div>
-    <!-- Privacy Policy: legal link, lower visual weight than resource cards -->
-    <div class="mt-3 flex items-center gap-1.5">
-      <Lock size={12} class="text-slate-400 dark:text-slate-500" />
-      <a
-        href="/privacy.html"
-        class="text-xs text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 underline underline-offset-2 transition-colors"
+
+    <div
+      class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-xs"
+    >
+      <div class="flex flex-wrap items-center gap-x-5 gap-y-2.5 text-sm">
+        <a
+          href="https://github.com/navbytes/pacify"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-1.5 text-slate-700 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+        >
+          <ExternalLink size={14} class="text-slate-400 dark:text-slate-500" />
+          <span>{I18nService.getMessage('aboutViewOnGithub')}</span>
+        </a>
+
+        <a
+          href="https://github.com/navbytes/pacify#readme"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-1.5 text-slate-700 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+        >
+          <BookOpen size={14} class="text-slate-400 dark:text-slate-500" />
+          <span>{I18nService.getMessage('aboutDocumentation')}</span>
+        </a>
+
+        <a
+          href="https://github.com/navbytes/pacify/issues"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-1.5 text-slate-700 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+        >
+          <Bug size={14} class="text-slate-400 dark:text-slate-500" />
+          <span>{I18nService.getMessage('aboutReportIssue')}</span>
+        </a>
+
+        <a
+          href="https://github.com/navbytes/pacify/issues/new?labels=enhancement&template=feature_request.md"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-1.5 text-slate-700 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+        >
+          <Lightbulb size={14} class="text-slate-400 dark:text-slate-500" />
+          <span>{I18nService.getMessage('aboutFeatureRequest')}</span>
+        </a>
+
+        <a
+          href="https://chromewebstore.google.com/detail/pacify-the-proxy-manager/kgepmkaldicdcljckhamnhkigddnbcbd/reviews"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-1.5 text-slate-700 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+        >
+          <Star size={14} class="text-slate-400 dark:text-slate-500" />
+          <span>{I18nService.getMessage('rateExtension') || 'Rate Extension'}</span>
+        </a>
+
+        <a
+          href="https://github.com/sponsors/navbytes"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-1.5 text-slate-700 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+        >
+          <Heart size={14} class="text-slate-400 dark:text-slate-500" />
+          <span>{I18nService.getMessage('supportProject') || 'Support Project'}</span>
+        </a>
+      </div>
+
+      <div
+        class="mt-3.5 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2"
       >
-        {I18nService.getMessage('privacyPolicy') || 'Privacy Policy'}
-      </a>
+        <div class="flex items-center gap-1.5">
+          <Lock size={12} class="text-slate-400 dark:text-slate-500" />
+          <a
+            href="/privacy.html"
+            class="text-xs text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 underline underline-offset-2 transition-colors"
+          >
+            {I18nService.getMessage('privacyPolicy') || 'Privacy Policy'}
+          </a>
+        </div>
+      </div>
     </div>
-  </div>
+  </section>
 </div>

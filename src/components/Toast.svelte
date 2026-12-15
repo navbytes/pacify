@@ -43,12 +43,13 @@ function getIcon(type: ToastType) {
         onclick={() => toastStore.dismiss(toast.id)}
         color="ghost"
         variant="minimal"
+        size="sm"
         aria-label={I18nService.getMessage('closeNotification') || 'Close notification'}
-        classes="shrink-0 opacity-70 hover:opacity-100 min-h-11 min-w-11 hover:bg-white/20"
+        classes="shrink-0 opacity-70 hover:opacity-100 w-7 h-7 p-0"
         data-testid="toast-close-btn"
       >
         {#snippet icon()}
-          <X size={16} aria-hidden="true" />
+          <X size={14} aria-hidden="true" />
         {/snippet}
       </Button>
     </div>

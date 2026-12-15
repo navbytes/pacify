@@ -10,7 +10,7 @@ interface Props {
 let { checked = $bindable(), onchange, id = '', 'aria-label': ariaLabel }: Props = $props()
 </script>
 
-<label class="relative w-12 h-7 cursor-pointer min-h-11 flex items-center">
+<label class="relative inline-flex items-center cursor-pointer shrink-0 py-1">
   <input
     {id}
     type="checkbox"
