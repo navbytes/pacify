@@ -42,6 +42,7 @@ export class SettingsWriter {
       settings.activeScriptId = null
     }
     await SettingsWriter.saveSettings(settings)
+    await StorageService.cleanupConfigData(id)
   }
 
   static async toggleQuickSwitch(enabled: boolean): Promise<void> {

@@ -641,4 +641,224 @@ describe('StorageService sync layout', () => {
     expect(stored.proxyConfigs[1].autoProxy?.rules).toHaveLength(120)
     expect(liveChunkKeys().length).toBeGreaterThan(1)
   })
+
+  test('strips Auto-Proxy inline credentials from sync and local mirrors, and restores them on read', async () => {
+    const autoConfig: ProxyConfig = {
+      id: 'auto-cred-1',
+      name: 'Auto with Inline Creds',
+      color: '#3b82f6',
+      isActive: false,
+      mode: 'pac_script',
+      autoProxy: {
+        rules: [
+          {
+            id: 'rule-1',
+            pattern: '*.secret.example',
+            matchType: 'wildcard',
+            proxyType: 'inline',
+            inlineProxy: {
+              scheme: 'http',
+              host: 'rule.proxy',
+              port: '8080',
+              username: 'ruleUser',
+              password: 'rulePassword',
+            },
+            enabled: true,
+            priority: 0,
+          },
+        ],
+        subscriptions: [
+          {
+            id: 'sub-1',
+            name: 'Sub',
+            url: 'https://example.com/rules.txt',
+            format: 'domains',
+            enabled: true,
+            proxyType: 'inline',
+            inlineProxy: {
+              scheme: 'https',
+              host: 'sub.proxy',
+              port: '8443',
+              username: 'subUser',
+              password: 'subPassword',
+            },
+            updateInterval: 60,
+          },
+        ],
+        fallbackType: 'inline',
+        fallbackInlineProxy: {
+          scheme: 'socks5',
+          host: 'fb.proxy',
+          port: '1080',
+          username: 'fbUser',
+          password: 'fbPassword',
+        },
+      },
+    }
+
+    const settings: AppSettings = { ...DEFAULT_SETTINGS, proxyConfigs: [autoConfig] }
+    await StorageService.saveSettings(settings)
+
+    // Plaintext credentials must NEVER appear in sync storage or mirrored local rules
+    const syncDump = JSON.stringify([...sync.store.values()])
+    expect(syncDump).not.toContain('rulePassword')
+    expect(syncDump).not.toContain('subPassword')
+    expect(syncDump).not.toContain('fbPassword')
+    expect(syncDump).not.toContain('ruleUser')
+
+    const mirroredRulesDump = JSON.stringify(local.store.get('auto_rules_auto-cred-1'))
+    expect(mirroredRulesDump).not.toContain('rulePassword')
+    expect(mirroredRulesDump).not.toContain('ruleUser')
+
+    // Encrypted credentials exist in local storage and round-trip cleanly on read
+    expect(typeof local.store.get('pacify_credentials')).toBe('string')
+    const restored = await readBack()
+    expect(restored.proxyConfigs[0].autoProxy?.rules[0].inlineProxy?.username).toBe('ruleUser')
+    expect(restored.proxyConfigs[0].autoProxy?.rules[0].inlineProxy?.password).toBe('rulePassword')
+    expect(restored.proxyConfigs[0].autoProxy?.subscriptions?.[0].inlineProxy?.username).toBe(
+      'subUser'
+    )
+    expect(restored.proxyConfigs[0].autoProxy?.subscriptions?.[0].inlineProxy?.password).toBe(
+      'subPassword'
+    )
+    expect(restored.proxyConfigs[0].autoProxy?.fallbackInlineProxy?.username).toBe('fbUser')
+    expect(restored.proxyConfigs[0].autoProxy?.fallbackInlineProxy?.password).toBe('fbPassword')
+  })
+
+  test('cleanupConfigData removes script, subscription rules, auto rules, and credentials', async () => {
+    const localRemoveSpy = spyOn(chrome.storage.local, 'remove').mockImplementation(
+      async (keys: string | string[]) => {
+        const list = Array.isArray(keys) ? keys : [keys]
+        for (const k of list) local.store.delete(k)
+      }
+    )
+
+    try {
+      const id = 'del-target'
+      local.store.set(`script_${id}`, 'function FindProxyForURL() {}')
+      local.store.set(`sub_rules_${id}`, { s1: ['*.example.com'] })
+      local.store.set(`auto_rules_${id}`, [])
+
+      const withCreds: AppSettings = {
+        ...DEFAULT_SETTINGS,
+        proxyConfigs: [
+          {
+            id,
+            name: 'Delete Me',
+            color: '#000',
+            isActive: false,
+            mode: 'fixed_servers',
+            rules: {
+              singleProxy: {
+                scheme: 'http',
+                host: '127.0.0.1',
+                port: '8080',
+                username: 'u',
+                password: 'p',
+              },
+            },
+          },
+        ],
+      }
+      await StorageService.saveSettings(withCreds)
+      expect(local.store.has('pacify_credentials')).toBe(true)
+
+      await StorageService.cleanupConfigData(id)
+
+      expect(local.store.has(`script_${id}`)).toBe(false)
+      expect(local.store.has(`sub_rules_${id}`)).toBe(false)
+      expect(local.store.has(`auto_rules_${id}`)).toBe(false)
+      expect(local.store.has('pacify_credentials')).toBe(false)
+    } finally {
+      localRemoveSpy.mockRestore()
+    }
+  })
+
+  test('retries transient chrome.storage errors with backoff before succeeding', async () => {
+    const settings = makeSettings(2)
+    await StorageService.saveSettings(settings)
+    StorageService.invalidateCache()
+
+    let failuresRemaining = 2
+    spies.syncGet.mockImplementation((k: unknown) => {
+      if (failuresRemaining > 0) {
+        failuresRemaining--
+        return Promise.reject(new Error('Error: No SW'))
+      }
+      return sync.get(k as string | string[] | null)
+    })
+
+    try {
+      const result = await StorageService.getSettings()
+      expect(result).toEqual(settings)
+      expect(failuresRemaining).toBe(0)
+    } finally {
+      spies.syncGet.mockImplementation((k: unknown) => sync.get(k as string | string[] | null))
+    }
+  })
+
+  test('normalizes malformed stored settings shapes defensively', async () => {
+    sync.store.set('settings', {
+      quickSwitchEnabled: 'yes',
+      viewMode: 'invalid-mode',
+      proxyConfigs: {
+        0: { id: 'p1', name: 'Recovered', color: '#000', isActive: false, mode: 'direct' },
+        1: null,
+      },
+    })
+
+    const restored = await readBack()
+    expect(restored.quickSwitchEnabled).toBe(DEFAULT_SETTINGS.quickSwitchEnabled)
+    expect(restored.viewMode).toBe(DEFAULT_SETTINGS.viewMode)
+    expect(restored.proxyConfigs).toHaveLength(1)
+    expect(restored.proxyConfigs[0].name).toBe('Recovered')
+  })
+
+  test('skipCredentials avoids credential decryption and preserveCredentials keeps them intact on save', async () => {
+    const withCreds: AppSettings = {
+      ...DEFAULT_SETTINGS,
+      proxyConfigs: [
+        {
+          id: 'cred-popup-1',
+          name: 'Auth Proxy',
+          color: '#2563eb',
+          isActive: false,
+          mode: 'fixed_servers',
+          rules: {
+            singleProxy: {
+              scheme: 'http',
+              host: 'auth.proxy',
+              port: '8080',
+              username: 'alice',
+              password: 'top-secret-password',
+            },
+          },
+        },
+      ],
+    }
+
+    await StorageService.saveSettings(withCreds)
+    StorageService.invalidateCache()
+
+    // Popup read skips CredentialService
+    const popupSettings = await StorageService.getSettings({ skipCredentials: true })
+    expect(popupSettings.proxyConfigs[0].rules?.singleProxy?.username).toBeUndefined()
+    expect(popupSettings.proxyConfigs[0].rules?.singleProxy?.password).toBeUndefined()
+
+    // Popup activates the proxy and saves with preserveCredentials: true
+    const toggled: AppSettings = {
+      ...popupSettings,
+      activeScriptId: 'cred-popup-1',
+      proxyConfigs: popupSettings.proxyConfigs.map((c) => ({ ...c, isActive: true })),
+    }
+    await StorageService.saveSettings(toggled, { preserveCredentials: true })
+
+    // Full read (e.g. background onAuthRequired or Options) still decrypts intact credentials
+    StorageService.invalidateCache()
+    const fullSettings = await StorageService.getSettings()
+    expect(fullSettings.activeScriptId).toBe('cred-popup-1')
+    expect(fullSettings.proxyConfigs[0].isActive).toBe(true)
+    expect(fullSettings.proxyConfigs[0].rules?.singleProxy?.username).toBe('alice')
+    expect(fullSettings.proxyConfigs[0].rules?.singleProxy?.password).toBe('top-secret-password')
+  })
 })

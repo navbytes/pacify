@@ -116,6 +116,24 @@ describe('settingsStore.init', () => {
   })
 })
 
+describe('settingsStore.initForPopup', () => {
+  test('skips migrateStorage, loads with skipCredentials, and saves with preserveCredentials', async () => {
+    const proxy = makeProxy({ name: 'Popup Proxy' })
+    mockStored = { ...DEFAULT_SETTINGS, proxyConfigs: [proxy] }
+
+    await settingsStore.initForPopup()
+
+    expect(mockStorageService.migrateStorage).not.toHaveBeenCalled()
+    expect(mockStorageService.getSettings).toHaveBeenCalledWith({ skipCredentials: true })
+    expect(get(settingsStore).proxyConfigs).toHaveLength(1)
+
+    await settingsStore.setProxy(proxy.id as string, true)
+    expect(mockStorageService.saveSettings).toHaveBeenCalledWith(expect.any(Object), {
+      preserveCredentials: true,
+    })
+  })
+})
+
 describe('settingsStore.updateSettings', () => {
   test('merges partial settings into store state immediately', async () => {
     await settingsStore.updateSettings({ viewMode: 'list', showQuickSettings: false })
@@ -273,6 +291,38 @@ describe('settingsStore.deletePACScript', () => {
     // dangling fallback reset to direct
     expect(remaining?.autoProxy?.fallbackType).toBe('direct')
     expect(remaining?.autoProxy?.fallbackProxyId).toBeUndefined()
+  })
+
+  test('awaits settings save and cleans up config data before sending CLEAR_PROXY', async () => {
+    const active = makeProxy({ name: 'Active', isActive: true })
+    await seed({ proxyConfigs: [active], activeScriptId: active.id as string })
+
+    const events: string[] = []
+    const origSave = mockStorageService.saveSettings.getMockImplementation()
+    const origSend = mockChromeService.sendMessage.getMockImplementation()
+    const cleanupSpy = spyOn(StorageService, 'cleanupConfigData').mockImplementation(async (id) => {
+      events.push(`cleanup:${id}`)
+    })
+
+    mockStorageService.saveSettings.mockImplementation(async (settings: AppSettings) => {
+      await new Promise((r) => setTimeout(r, 20))
+      events.push('save:done')
+      savedSettings = structuredClone(settings)
+      mockStored = structuredClone(settings)
+    })
+    mockChromeService.sendMessage.mockImplementation(async (msg) => {
+      events.push(`send:${msg.type}`)
+      sentMessages.push(msg as { type: string; [k: string]: unknown })
+    })
+
+    try {
+      await settingsStore.deletePACScript(active.id as string)
+      expect(events).toEqual(['save:done', `cleanup:${active.id}`, 'send:CLEAR_PROXY'])
+    } finally {
+      cleanupSpy.mockRestore()
+      if (origSave) mockStorageService.saveSettings.mockImplementation(origSave)
+      if (origSend) mockChromeService.sendMessage.mockImplementation(origSend)
+    }
   })
 })
 

@@ -310,7 +310,7 @@ let activeProxy = $derived(settings.proxyConfigs.find((p) => p.isActive) ?? null
   </div>
 {/snippet}
 
-<div id="options-container" class="min-h-screen flex flex-col" role="region">
+<div id="options-container" class="min-h-screen flex flex-col">
   <!-- Integrated Header with Tabs -->
   <Tabs bind:activeTab variant="buttons">
     <header

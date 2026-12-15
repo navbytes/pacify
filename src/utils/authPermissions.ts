@@ -40,8 +40,9 @@ export function proxyConfigHasCredentials(
       fallbackProxy?: { username?: string }
     }
     autoProxy?: {
-      rules: { inlineProxy?: { username?: string } }[]
-      fallbackInlineProxy?: { username?: string }
+      rules: { inlineProxy?: { username?: string; password?: string } }[]
+      subscriptions?: { inlineProxy?: { username?: string; password?: string } }[]
+      fallbackInlineProxy?: { username?: string; password?: string }
     }
   }>
 ): boolean {
@@ -56,8 +57,19 @@ export function proxyConfigHasCredentials(
     if (servers.some((s) => s?.username)) return true
   }
   if (config.autoProxy) {
-    if (config.autoProxy.rules.some((r) => r.inlineProxy?.username)) return true
-    if (config.autoProxy.fallbackInlineProxy?.username) return true
+    if (config.autoProxy.rules.some((r) => r.inlineProxy?.username || r.inlineProxy?.password))
+      return true
+    if (
+      config.autoProxy.subscriptions?.some(
+        (s) => s.inlineProxy?.username || s.inlineProxy?.password
+      )
+    )
+      return true
+    if (
+      config.autoProxy.fallbackInlineProxy?.username ||
+      config.autoProxy.fallbackInlineProxy?.password
+    )
+      return true
   }
   return false
 }

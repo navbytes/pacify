@@ -28,7 +28,6 @@ let {
 }: Props = $props()
 </script>
 
-<!-- biome-ignore lint/a11y/useValidAnchor: href is provided via Svelte's {href} attribute shorthand (which Biome's own formatter enforces over href={href}); the linter just doesn't recognize the shorthand as a href attribute -->
 <a {href} {target} {rel} class="group block">
   <div
     class="relative overflow-hidden rounded-xl transition-colors duration-150 border border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 bg-white dark:bg-slate-900 shadow-xs"

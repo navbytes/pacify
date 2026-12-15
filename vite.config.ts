@@ -35,7 +35,7 @@ function copyAssets() {
         const icons = ['icon16.png', 'icon48.png', 'icon128.png']
         for (const icon of icons) {
           try {
-            const iconPath = resolve(__dirname, 'icons', icon)
+            const iconPath = resolve(import.meta.dirname, 'icons', icon)
             if (existsSync(iconPath)) {
               // Use Bun's optimized file reading if available
               const source = isBun ? await Bun.file(iconPath).arrayBuffer() : readFileSync(iconPath)
@@ -53,7 +53,7 @@ function copyAssets() {
         }
 
         // Copy _locales directory
-        const localesDir = resolve(__dirname, '_locales')
+        const localesDir = resolve(import.meta.dirname, '_locales')
         if (existsSync(localesDir)) {
           const locales = readdirSync(localesDir)
           for (const locale of locales) {
@@ -161,7 +161,7 @@ function setupDevEnvironment() {
 
           const icons = ['icon16.png', 'icon48.png', 'icon128.png']
           for (const icon of icons) {
-            const iconPath = resolve(__dirname, 'icons', icon)
+            const iconPath = resolve(import.meta.dirname, 'icons', icon)
             if (existsSync(iconPath)) {
               copyFileSync(iconPath, `dev/icons/${icon}`)
               // Here you could also modify the icon to show it's a dev version
@@ -174,7 +174,7 @@ function setupDevEnvironment() {
             mkdirSync('dev/_locales', { recursive: true })
           }
 
-          const localesDir = resolve(__dirname, '_locales')
+          const localesDir = resolve(import.meta.dirname, '_locales')
           if (existsSync(localesDir)) {
             const locales = readdirSync(localesDir)
             for (const locale of locales) {
@@ -210,7 +210,7 @@ export default defineConfig(({ command, mode }) => {
     ].filter(Boolean),
     resolve: {
       alias: {
-        '@': resolve(__dirname, 'src'),
+        '@': resolve(import.meta.dirname, 'src'),
       },
       // Force deduplication of CodeMirror packages to prevent multiple instances
       dedupe: [
@@ -228,12 +228,15 @@ export default defineConfig(({ command, mode }) => {
     },
     build: {
       target: 'esnext',
+      // Chrome supports modulepreload natively; the polyfill adds an extra
+      // fetch before the popup's load event.
+      modulePreload: { polyfill: false },
       rollupOptions: {
         input: {
-          popup: resolve(__dirname, 'src/popup/popup.html'),
-          options: resolve(__dirname, 'src/options/options.html'),
-          privacy: resolve(__dirname, 'src/privacy/privacy.html'),
-          background: resolve(__dirname, 'src/background/background.ts'),
+          popup: resolve(import.meta.dirname, 'src/popup/popup.html'),
+          options: resolve(import.meta.dirname, 'src/options/options.html'),
+          privacy: resolve(import.meta.dirname, 'src/privacy/privacy.html'),
+          background: resolve(import.meta.dirname, 'src/background/background.ts'),
         },
         output: {
           dir: isProduction ? 'dist' : 'dev',
@@ -245,67 +248,6 @@ export default defineConfig(({ command, mode }) => {
               return 'assets/[name].[ext]'
             }
             return 'assets/[name].[hash].[ext]'
-          },
-          manualChunks: (id) => {
-            // ProxyConfigModal and its heavy dependencies get their own chunk
-            if (
-              id.includes('ProxyConfigModal') ||
-              id.includes('PACScriptSettings') ||
-              id.includes('ManualProxyConfiguration') ||
-              id.includes('BasicSettings') ||
-              id.includes('ProxyModeSelector') ||
-              id.includes('ActionButtons') ||
-              id.includes('ProxyInput')
-            ) {
-              return 'modal'
-            }
-
-            // CodeMirror (PAC editor) gets its own chunk. Only the heavy editor
-            // libraries and helpers go here — NOT the lightweight CodeMirrorService
-            // wrapper (which is statically imported by the modal). The wrapper
-            // pulls these in via dynamic import(), so this chunk is fetched lazily
-            // the first time the PAC editor is opened. `codemirrorOptions.ts` is
-            // intentionally excluded (no `.` after `codemirror`) so it stays in the
-            // eager app chunk.
-            if (
-              id.includes('@codemirror') ||
-              id.includes('@lezer') ||
-              id.includes('/utils/codemirror.')
-            ) {
-              return 'codemirror'
-            }
-
-            // Svelte runtime
-            if (id.includes('svelte/internal') || id.includes('@sveltejs/')) {
-              return 'svelte-runtime'
-            }
-
-            // Icons
-            if (id.includes('lucide-svelte')) {
-              return 'icons'
-            }
-
-            // Other node modules
-            if (id.includes('node_modules')) {
-              return 'vendor'
-            }
-
-            // Keep core app code together (interfaces, constants, utils, stores, services)
-            // This prevents circular dependency issues and ensures shared code loads first
-            if (
-              id.includes('/interfaces/') ||
-              id.includes('/constants/') ||
-              id.includes('/utils/') ||
-              id.includes('/stores/') ||
-              id.includes('/services/')
-            ) {
-              return 'app'
-            }
-
-            // UI components can be separate
-            if (id.includes('/components/')) {
-              return 'components'
-            }
           },
         },
       },

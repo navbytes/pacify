@@ -11,8 +11,13 @@ import { defineConfig, devices } from '@playwright/test'
  */
 export default defineConfig({
   testDir: './tests/e2e',
-  /* Exclude debugging/inspection files from test runs */
-  testIgnore: '**/inspect-selectors.spec.ts',
+  /* Exclude legacy debugging/screenshot capture specs from regular E2E runs */
+  testIgnore: [
+    '**/inspect-selectors.spec.ts',
+    '**/capture-ui.spec.ts',
+    '**/simple-screenshots.spec.ts',
+    '**/chrome-store-screenshots.spec.ts',
+  ],
   /* Run tests in files in parallel */
   fullyParallel: false,
   /* Fail the build on CI if you accidentally left test.only in the source code. */
@@ -32,11 +37,11 @@ export default defineConfig({
     /* Base URL to use in actions like `await page.goto('/')`. */
     // baseURL: 'http://127.0.0.1:3000',
 
-    /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
-    trace: 'on',
+    /* Collect trace when retrying a failed test. See https://playwright.dev/docs/trace-viewer */
+    trace: 'on-first-retry',
 
-    /* Capture screenshot on failure */
-    screenshot: 'on',
+    /* Capture screenshot only on failure */
+    screenshot: 'only-on-failure',
 
     /* Record video on failure */
     video: 'retain-on-failure',

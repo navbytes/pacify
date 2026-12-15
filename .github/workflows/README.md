@@ -11,8 +11,8 @@ This pipeline shape is shared across navbytes browser-extension repos
 | PR Checks | `pr-checks.yml` | PR opened/edited | Enforces conventional-commit PR titles (PRs are squash-merged; release-please reads the resulting commit subjects). |
 | Scheduled Security Audit | `audit.yml` | Mondays 06:00 UTC | `bun audit --audit-level=moderate` — catches new advisories without a code change. |
 | Release Please | `release-please.yml` | Push to `main` | Maintains a rolling release PR from conventional commits. Merging it bumps `package.json` + `manifest.json` (via `release-please-config.json` extra-files) and updates `CHANGELOG.md`. |
-| Create Release | `release.yml` | `manifest.json` change on `main` | Tag-guarded (idempotent): tests, builds, packages `Pacify_<version>.zip`, extracts notes from `CHANGELOG.md`, creates the GitHub Release. |
-| Publish to Chrome Web Store | `publish-cws.yml` | Manual (Actions tab) | Downloads the release zip and uploads it to CWS via the **API v2** with service-account auth, gated behind the `chrome-web-store` environment. Upload-only by default; check the `publish` input to also submit for review. |
+| Create Release | `release.yml` | `manifest.json` change on `main` | Tag-guarded (idempotent): verifies `package.json`↔`manifest.json` version sync, runs `svelte-check` and unit tests, builds, packages `Pacify_<version>.zip`, extracts notes from `CHANGELOG.md`, creates the GitHub Release. |
+| Publish to Chrome Web Store | `publish-cws.yml` | Manual (Actions tab) | Downloads the release zip, mints an OAuth2 access token via direct RS256 JWT bearer grant from `CWS_SERVICE_ACCOUNT_JSON` (no GCP IAM roles needed), and uploads to CWS via **API v2**, gated behind the `chrome-web-store` environment. Upload-only by default; check the `publish` input to also submit for review. |
 
 ## Release flow
 

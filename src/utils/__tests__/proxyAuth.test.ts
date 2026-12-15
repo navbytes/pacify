@@ -107,4 +107,102 @@ describe('selectActiveProxyCredentials', () => {
       password: 'y',
     })
   })
+
+  test('selects inline rule proxy credentials for an active Auto-Proxy config', () => {
+    const auto = cfg({
+      id: 'auto-1',
+      mode: 'pac_script',
+      isActive: true,
+      autoProxy: {
+        rules: [
+          {
+            id: 'r1',
+            pattern: '*.corp.example',
+            matchType: 'wildcard',
+            proxyType: 'inline',
+            inlineProxy: server({ host: 'corp.proxy', username: 'corpUser', password: 'secret' }),
+            enabled: true,
+            priority: 0,
+          },
+        ],
+        fallbackType: 'direct',
+      },
+    })
+    expect(selectActiveProxyCredentials(settings([auto]), 'corp.proxy')).toEqual({
+      username: 'corpUser',
+      password: 'secret',
+    })
+  })
+
+  test('selects fallbackInlineProxy and subscription inlineProxy credentials by challenger host', () => {
+    const auto = cfg({
+      id: 'auto-2',
+      mode: 'pac_script',
+      isActive: true,
+      autoProxy: {
+        rules: [],
+        subscriptions: [
+          {
+            id: 'sub-1',
+            name: 'Sub',
+            url: 'https://example.com/list.txt',
+            format: 'domains',
+            enabled: true,
+            proxyType: 'inline',
+            inlineProxy: server({ host: 'sub.proxy', username: 'subUser', password: 'subPw' }),
+            updateInterval: 60,
+          },
+        ],
+        fallbackType: 'inline',
+        fallbackInlineProxy: server({
+          host: 'fb.proxy',
+          username: 'fbUser',
+          password: 'fbPw',
+        }),
+      },
+    })
+
+    expect(selectActiveProxyCredentials(settings([auto]), 'sub.proxy')).toEqual({
+      username: 'subUser',
+      password: 'subPw',
+    })
+    expect(selectActiveProxyCredentials(settings([auto]), 'fb.proxy')).toEqual({
+      username: 'fbUser',
+      password: 'fbPw',
+    })
+  })
+
+  test('selects credentials from an existing proxy referenced by active Auto-Proxy', () => {
+    const referenced = cfg({
+      id: 'upstream-1',
+      isActive: false,
+      rules: {
+        singleProxy: server({ host: 'up.proxy', username: 'upUser', password: 'upPw' }),
+      },
+    })
+    const auto = cfg({
+      id: 'auto-3',
+      mode: 'pac_script',
+      isActive: true,
+      autoProxy: {
+        rules: [
+          {
+            id: 'r1',
+            pattern: '*.example.com',
+            matchType: 'wildcard',
+            proxyType: 'existing',
+            proxyId: 'upstream-1',
+            enabled: true,
+            priority: 0,
+          },
+        ],
+        fallbackType: 'direct',
+      },
+    })
+
+    expect(selectActiveProxyCredentials(settings([referenced, auto]), 'up.proxy')).toEqual({
+      username: 'upUser',
+      password: 'upPw',
+    })
+  })
 })

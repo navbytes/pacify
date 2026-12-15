@@ -38,6 +38,7 @@ docs/
 # Playwright artifacts
 playwright-report/
 test-results/
+test-results.json
 screenshots/
 videos/
 *.webm

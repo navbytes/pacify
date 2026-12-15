@@ -4,27 +4,16 @@
   "version": "1.33.3",
   "description": "__MSG_extDescription__",
   "default_locale": "en",
-  "permissions": [
-    "proxy",
-    "storage",
-    "tabs",
-    "notifications",
-    "alarms"
-  ],
-  "optional_permissions": [
-    "webRequest",
-    "webRequestAuthProvider"
-  ],
-  "host_permissions": [
-    "<all_urls>"
-  ],
+  "incognito": "spanning",
+  "permissions": ["proxy", "storage", "tabs", "notifications", "alarms"],
+  "optional_permissions": ["webRequest", "webRequestAuthProvider"],
+  "host_permissions": ["<all_urls>"],
   "background": {
     "service_worker": "assets/background.js",
     "type": "module"
   },
   "action": {
     "default_popup": "popup.html",
-    "chrome_style": false,
     "default_icon": {
       "16": "icons/icon16.png",
       "48": "icons/icon48.png",

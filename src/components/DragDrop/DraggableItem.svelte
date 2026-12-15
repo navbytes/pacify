@@ -89,6 +89,7 @@ function handleDragEnd(event: DragEvent) {
 }
 </script>
 
+<!-- biome-ignore lint/a11y/useSemanticElements: draggable container wraps cards with nested buttons; native button nesting is invalid HTML -->
 <div
   class={cn(
     !disabled && dragPatterns.draggable,

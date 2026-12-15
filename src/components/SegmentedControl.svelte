@@ -110,6 +110,7 @@ function handleKeydown(event: KeyboardEvent, index: number) {
   {#each options as option, index (option.value)}
     {@const isActive = value === option.value}
     {@const Icon = option.icon}
+    <!-- biome-ignore lint/a11y/useSemanticElements: WAI-ARIA radiogroup option rendered as segmented button -->
     <button
       type="button"
       role="radio"

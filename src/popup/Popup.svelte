@@ -1,4 +1,9 @@
 <script lang="ts">
+import Cable from 'lucide-svelte/icons/cable'
+import Check from 'lucide-svelte/icons/check'
+import Plus from 'lucide-svelte/icons/plus'
+import Settings from 'lucide-svelte/icons/settings'
+import AlertTriangle from 'lucide-svelte/icons/triangle-alert'
 import { onMount } from 'svelte'
 import Button from '@/components/Button.svelte'
 import EmptyState from '@/components/EmptyState.svelte'
@@ -8,12 +13,13 @@ import { ChromeService } from '@/services/chrome'
 import { I18nService } from '@/services/i18n/i18nService'
 import { settingsStore } from '@/stores/settingsStore'
 import { cn } from '@/utils/cn'
-import { Cable, Check, Plus, Settings } from '@/utils/icons'
 import { getProxyCardLabel, getProxyDescription } from '@/utils/proxyModeHelpers'
 
 let settings = $derived($settingsStore)
 let activeProxy = $derived(settings.proxyConfigs?.find((p) => p.isActive) || null)
 let hasProxies = $derived((settings.proxyConfigs?.length || 0) > 0)
+let isLoading = $state(true)
+let controlWarning = $state<string | null>(null)
 // Quick-switch proxies float to the top, matching the previous popup order.
 let sortedProxies = $derived(
   [...(settings.proxyConfigs ?? [])].sort((a, b) =>
@@ -21,9 +27,33 @@ let sortedProxies = $derived(
   )
 )
 
-// Initialize settings on mount
+// Initialize settings via the lightweight popup path (skips storage migration
+// and PBKDF2 credential decryption) and check Chrome's proxy control status.
 onMount(() => {
-  settingsStore.init()
+  void (async () => {
+    try {
+      await settingsStore.initForPopup()
+    } finally {
+      isLoading = false
+    }
+  })()
+
+  void (async () => {
+    try {
+      const proxyDetails = await ChromeService.getProxy()
+      if (proxyDetails.levelOfControl === 'controlled_by_other_extensions') {
+        controlWarning =
+          I18nService.getMessage('proxyControlledByOther') ||
+          'Proxy settings are controlled by another extension.'
+      } else if (proxyDetails.levelOfControl === 'not_controllable') {
+        controlWarning =
+          I18nService.getMessage('proxyManagedByPolicy') ||
+          "Proxy settings are managed by your organization's policy."
+      }
+    } catch {
+      // Ignore probe failures in non-extension test harnesses
+    }
+  })()
 })
 
 function openSettings() {
@@ -112,7 +142,18 @@ function onRadioKeydown(event: KeyboardEvent) {
     </div>
   </header>
 
-  {#if hasProxies}
+  {#if controlWarning}
+    <div
+      class="px-4 py-2 flex items-start gap-2 text-xs bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-200 border-b border-amber-200 dark:border-amber-900/60"
+      role="alert"
+      data-testid="proxy-control-banner"
+    >
+      <AlertTriangle size={14} class="shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" />
+      <span class="leading-snug">{controlWarning}</span>
+    </div>
+  {/if}
+
+  {#if !isLoading && hasProxies}
     <!-- Compact single-line status strip: glanceable without stealing vertical list space -->
     <div
       class={cn(
@@ -152,13 +193,25 @@ function onRadioKeydown(event: KeyboardEvent) {
 
   <!-- Main Content -->
   <main class="popup-scroll overflow-y-auto flex-1 px-3 pt-2.5">
-    {#if hasProxies}
+    {#if isLoading}
+      <div
+        class="flex flex-col gap-2 py-2"
+        role="status"
+        aria-busy="true"
+        data-testid="popup-loading"
+      >
+        <div class="h-12 rounded-xl bg-slate-100 dark:bg-slate-800/70 animate-pulse"></div>
+        <div class="h-12 rounded-xl bg-slate-100 dark:bg-slate-800/70 animate-pulse"></div>
+        <div class="h-10 rounded-xl bg-slate-100/70 dark:bg-slate-800/40 animate-pulse"></div>
+      </div>
+    {:else if hasProxies}
       <div
         role="radiogroup"
         aria-label={I18nService.getMessage('selectActiveProxy')}
         class="flex flex-col gap-1.5"
       >
         {#each sortedProxies as proxy (proxy.id)}
+          <!-- biome-ignore lint/a11y/useSemanticElements: WAI-ARIA radiogroup option rendered as custom button -->
           <button
             type="button"
             role="radio"
@@ -204,6 +257,7 @@ function onRadioKeydown(event: KeyboardEvent) {
         <div
           class="sticky bottom-0 -mx-3 mt-1 flex flex-col border-t border-slate-200 bg-white px-3 pt-2 pb-3 dark:border-slate-800 dark:bg-slate-900"
         >
+          <!-- biome-ignore lint/a11y/useSemanticElements: WAI-ARIA radiogroup option rendered as custom button -->
           <button
             type="button"
             role="radio"

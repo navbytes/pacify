@@ -1,55 +1,58 @@
-# Privacy Policy for PACify | The Proxy Manager
+# Privacy Policy for PACify — Proxy & PAC Script Manager
 
-Effective Date: [2024-12-22]
+**Effective Date:** December 15, 2026
 
 ## Introduction
 
-Your privacy is important to us. This Privacy Policy explains how PACify handles user data and ensures its protection. By using this extension, you agree to the terms of this Privacy Policy.
+Your privacy is important to us. This Privacy Policy explains how PACify handles your data when you use the Chrome extension.
 
-## Data Collection and Usage
+## No Data Collection or Tracking
 
-PACify does not collect, sell, or transfer your data to third parties, except as required for the extension's core functionalities.
+PACify does **not** collect, store, sell, or transmit personal data, browsing history, or usage analytics to our servers or any third party. The extension contains no telemetry, tracking pixels, or third-party analytics SDKs.
 
-### What Data is Used
+## How Data Is Stored
 
-- **Local Storage**: PACify stores PAC scripts, settings, and preferences locally on your browser. This data is not transmitted to any external servers.
-- **Proxy Settings**: PACify interacts with Chrome's proxy settings to enable or disable PAC scripts as configured by you.
+PACify uses Chrome's built-in storage APIs only:
 
-### How Your Data is Used
+- **Chrome Sync Storage (`chrome.storage.sync`)**: Non-sensitive proxy configurations (names, modes, hosts/ports, bypass lists, Auto-Proxy routing rules, and preferences) are stored in Chrome Sync Storage so your setup syncs across Chrome profiles when you are signed into Chrome. Sync transport is managed entirely by Google Chrome.
+- **Chrome Local Storage (`chrome.storage.local`)**: Large PAC scripts, cached subscription rule lists, local diagnostic logs, theme preference, and **proxy credentials** are stored strictly on your local device.
+- **Proxy Credentials**: Any proxy usernames and passwords (for manual proxy servers or Auto-Proxy inline proxies) are stripped before syncing, encrypted at rest using Web Crypto AES-GCM, and stored only in `chrome.storage.local` — they are never uploaded to Chrome Sync.
+- **Incognito Mode**: PACify runs in Chrome's `spanning` incognito mode when you enable "Allow in Incognito" in `chrome://extensions`. PACify never reads or persists URLs visited in incognito (or regular) tabs into extension storage.
 
-- Data is used solely to provide the intended functionality of managing PAC scripts.
-- PACify does not use or transfer user data for purposes unrelated to its primary function of managing PAC scripts.
-- **The extension does not collect or transmit user data externally.**
+## Network Requests
 
-## No Data Sharing or Sale
+PACify operates offline by default and makes outbound network requests **only** when you explicitly configure:
 
-PACify does not:
+- A remote **PAC script URL** (fetched on demand or on the refresh schedule you configure)
+- A remote **Auto-Proxy rule subscription URL** (fetched on demand or on the refresh schedule you configure)
 
-- Sell your data to third parties.
-- Transfer your data to any external entities, except as required for the approved use cases within the scope of this extension.
+These requests go directly from your browser to the URL you entered and never pass through any server operated by PACify.
 
-## Compliance with Usage Restrictions
+## Permissions Used
 
-PACify complies with the following principles:
+| Permission | Purpose |
+| --- | --- |
+| `proxy` | Configure, inspect, and clear Chrome's active proxy settings |
+| `storage` | Persist proxy configurations, preferences, cached rule lists, and local encrypted credentials |
+| `tabs` | Optionally reload the active `http(s)` tab after switching proxies and open the options page |
+| `notifications` | Display optional desktop notifications (can be disabled in Settings) |
+| `alarms` | Run scheduled background refreshes for remote PAC URLs and rule subscriptions |
+| `host_permissions` (`<all_urls>`) | Fetch user-configured remote PAC scripts and subscription lists without CORS failures |
+| `webRequest` & `webRequestAuthProvider` *(optional)* | Requested only if you configure proxy credentials, to respond to proxy authentication challenges automatically |
 
-1. Data is not used or transferred to determine creditworthiness or for lending purposes.
-2. Data is not used or transferred for purposes that are unrelated to the single purpose of this extension.
+## Your Control Over Your Data
 
-## Your Choices and Control
+You retain full control over all data stored by PACify:
 
-You maintain full control over the data managed by PACify:
+- Edit, delete, back up, or export your configurations at any time from the Options page.
+- Deleting a proxy configuration removes its associated local scripts, cached subscription rules, mirrored rules, and stored credentials.
+- Uninstalling the extension removes all local extension storage.
 
-- You can edit, delete, or export your PAC scripts and settings at any time via the extension's interface.
+## Contact
 
-## Contact Us
+If you have questions or concerns about this Privacy Policy, please open an issue at:
+https://github.com/navbytes/pacify/issues
 
-If you have any questions or concerns about this Privacy Policy, please contact us at:
-**[https://github.com/navbytes/pacify/issues]**
+## Changes to This Policy
 
-## Changes to This Privacy Policy
-
-This Privacy Policy may be updated from time to time. Any changes will be communicated via the extension update notes or our GitHub repository.
-
----
-
-Thank you for using PACify!
+We may update this Privacy Policy as PACify evolves. Material changes will be reflected in the updated effective date and noted in the extension's changelog.

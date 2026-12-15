@@ -501,11 +501,10 @@ const intervalOptions: { value: number; label: string }[] = [
 
   <!-- Subscription List -->
   {#if subscriptions.length > 0}
-    <div class="space-y-2.5" role="list">
+    <ul class="space-y-2.5 list-none m-0 p-0">
       {#each subscriptions as sub (sub.id)}
         {@const isRefreshing = refreshingIds.has(sub.id)}
-        <div
-          role="listitem"
+        <li
           class="group relative overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-slate-300 dark:hover:border-slate-700 transition-colors"
           class:opacity-55={!sub.enabled}
         >
@@ -606,9 +605,9 @@ const intervalOptions: { value: number; label: string }[] = [
               </Button>
             </div>
           </div>
-        </div>
+        </li>
       {/each}
-    </div>
+    </ul>
   {:else if !isAdding}
     <!-- Empty State -->
     <div class={emptyState.wrapper()}>

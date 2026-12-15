@@ -20,12 +20,15 @@ function applyDocumentLocale(): void {
 }
 
 /**
- * Shared entry point for mounting a Svelte app with theme initialization.
+ * Shared entry point for mounting a Svelte app without blocking first paint on
+ * storage I/O. Applies the synchronous OS prefers-color-scheme fallback before
+ * mounting and reconciles any persisted theme preference asynchronously.
  * Used by popup.ts, options.ts, and privacy.ts.
  */
-export async function mountApp(App: Component): Promise<void> {
+export function mountApp(App: Component): void {
   applyDocumentLocale()
-  await themeStore.initialize()
+  themeStore.applySystemFallback()
+  void themeStore.initialize()
   const appElement = document.getElementById('app')
   if (appElement) {
     mount(App, { target: appElement })

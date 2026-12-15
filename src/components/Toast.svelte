@@ -23,9 +23,8 @@ function getIcon(type: ToastType) {
 }
 </script>
 
-<div
+<section
   class="fixed top-4 right-4 z-50 max-w-md flex flex-col gap-2"
-  role="region"
   aria-label="Notifications"
   aria-live="polite"
   aria-atomic="false"
@@ -54,7 +53,7 @@ function getIcon(type: ToastType) {
       </Button>
     </div>
   {/each}
-</div>
+</section>
 
 <style>
 @keyframes slide-in {

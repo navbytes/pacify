@@ -1,5 +1,6 @@
 import type { SubscriptionFormat } from '@/interfaces/settings'
 import { assertTextResponse } from '@/utils/httpContent'
+import { getUserAgent } from '@/utils/userAgent'
 
 /**
  * Parsed result from a subscription rule list
@@ -41,7 +42,7 @@ export class SubscriptionParser {
     // This is the same approach used by curl, wget, and package managers.
     const response = await fetch(url, {
       signal: AbortSignal.timeout(15_000),
-      headers: { 'User-Agent': 'PACify/1.31' },
+      headers: { 'User-Agent': getUserAgent() },
     })
     if (!response.ok) {
       throw new Error(`Failed to fetch subscription: HTTP ${response.status}`)

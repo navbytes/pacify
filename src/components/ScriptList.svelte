@@ -68,11 +68,11 @@ let displayProxyConfigs = $derived<ProxyConfig[]>(
   {/if}
 
   {#if displayProxyConfigs.length > 0}
-    <div class={viewModeContainerVariants({ viewMode, pageType })} role="list">
+    <ul class={cn(viewModeContainerVariants({ viewMode, pageType }), 'list-none m-0 p-0')}>
       {#each displayProxyConfigs as proxy (proxy.id)}
         <!-- display:contents keeps the grid layout intact while still exposing
              each card as a listitem to assistive tech. -->
-        <div role="listitem" class="contents">
+        <li class="contents">
           <ScriptItem
             {proxy}
             {pageType}
@@ -82,9 +82,9 @@ let displayProxyConfigs = $derived<ProxyConfig[]>(
             bind:dragType
             onScriptEdit={() => openEditor(proxy.id)}
           />
-        </div>
+        </li>
       {/each}
-    </div>
+    </ul>
   {:else if pageType === 'POPUP'}
     <EmptyState
       title={I18nService.getMessage('noProxiesTitle')}
