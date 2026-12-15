@@ -209,12 +209,15 @@ function createSettingsStore() {
     }, ERROR_TYPES.SAVE_SCRIPT),
 
     deletePACScript: withErrorHandling(async (scriptId: string) => {
-      // Check if the script being deleted is currently active
-      const settings = await StorageService.getSettings()
-      const wasActive = settings.activeScriptId === scriptId
+      let wasActive = false
 
-      // Save without debounce to make sure changes are persisted before UI updates
-      handleSettingsChange((currentSettings) => {
+      // Persist the deletion before clearing the active proxy or removing
+      // offloaded local storage / credentials so background never reads stale state.
+      await handleSettingsChangeAndWait((currentSettings) => {
+        wasActive =
+          currentSettings.activeScriptId === scriptId ||
+          currentSettings.proxyConfigs.some((s) => s.id === scriptId && s.isActive)
+
         // Remove the proxy config
         let proxyConfigs = currentSettings.proxyConfigs.filter((s) => s.id !== scriptId)
 
@@ -257,7 +260,9 @@ function createSettingsStore() {
         }
 
         return newSettings
-      }, false) // false = don't use debounce
+      })
+
+      await StorageService.cleanupConfigData(scriptId)
 
       // If the deleted script was active, clear Chrome's proxy
       if (wasActive) {

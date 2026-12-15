@@ -53,12 +53,19 @@ export class ChromeService {
   }, ERROR_TYPES.CLEAR_PROXY)
 
   /**
-   * Reloads the active tab
+   * Reloads the active tab if it is an http(s) page.
+   * Skips browser-internal pages (chrome://, chrome-extension://, edge://, about:, etc.).
    */
   static async reloadActiveTab(): Promise<void> {
     try {
       const activeTabs = await chrome.tabs.query({ active: true, currentWindow: true })
-      const tabToReload = activeTabs.find((tab) => tab.id && tab.id > 0)
+      const tabToReload = activeTabs.find(
+        (tab) =>
+          tab.id &&
+          tab.id > 0 &&
+          typeof tab.url === 'string' &&
+          (tab.url.startsWith('http://') || tab.url.startsWith('https://'))
+      )
 
       if (tabToReload?.id) {
         await chrome.tabs.reload(tabToReload.id)

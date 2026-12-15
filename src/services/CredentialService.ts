@@ -143,7 +143,14 @@ export class CredentialService {
   static async deleteCredentials(configId: string): Promise<void> {
     try {
       const existing = await CredentialService.loadAllCredentials()
+      if (!(configId in existing)) return
+
       delete existing[configId]
+
+      if (Object.keys(existing).length === 0) {
+        await chrome.storage.local.remove(CREDENTIAL_STORAGE_KEY)
+        return
+      }
 
       const plaintext = JSON.stringify(existing)
       const encrypted = await CredentialService.encrypt(plaintext)

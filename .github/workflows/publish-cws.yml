@@ -84,13 +84,28 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Authenticate service account
+      # JWT bearer grant straight from the key: google-github-actions/auth's
+      # access_token mode needs iamcredentials + a token-creator role the
+      # service account doesn't have on itself.
+      - name: Mint access token
         id: auth
-        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3
-        with:
-          credentials_json: ${{ secrets.CWS_SERVICE_ACCOUNT_JSON }}
-          token_format: access_token
-          access_token_scopes: https://www.googleapis.com/auth/chromewebstore
+        env:
+          SA_JSON: ${{ secrets.CWS_SERVICE_ACCOUNT_JSON }}
+        run: |
+          b64() { openssl base64 -A | tr '+/' '-_' | tr -d '='; }
+          now=$(date +%s)
+          hdr=$(printf '{"alg":"RS256","typ":"JWT"}' | b64)
+          claim=$(jq -cn --arg iss "$(jq -r .client_email <<<"$SA_JSON")" --argjson now "$now" \
+            '{iss:$iss,scope:"https://www.googleapis.com/auth/chromewebstore",aud:"https://oauth2.googleapis.com/token",iat:$now,exp:($now+3600)}' | b64)
+          jq -r .private_key <<<"$SA_JSON" > "$RUNNER_TEMP/key.pem"
+          sig=$(printf '%s.%s' "$hdr" "$claim" | openssl dgst -sha256 -sign "$RUNNER_TEMP/key.pem" | b64)
+          rm -f "$RUNNER_TEMP/key.pem"
+          RESP=$(curl -sS https://oauth2.googleapis.com/token \
+            -d grant_type=urn:ietf:params:oauth:grant-type:jwt-bearer -d "assertion=$hdr.$claim.$sig")
+          TOKEN=$(jq -r '.access_token // empty' <<<"$RESP")
+          [ -n "$TOKEN" ] || { echo "Token exchange failed: $(jq -c 'del(.access_token)' <<<"$RESP")"; exit 1; }
+          echo "::add-mask::$TOKEN"
+          echo "access_token=$TOKEN" >> "$GITHUB_OUTPUT"
 
       # Upload creates a new draft; the publish call additionally submits
       # it for review. Both via the v2 REST API — no third-party CLI yet

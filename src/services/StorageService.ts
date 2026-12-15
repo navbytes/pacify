@@ -146,6 +146,77 @@ function withoutAutoProxyRules(settings: AppSettings): AppSettings {
 const isQuotaError = (error: unknown): boolean =>
   error instanceof Error && /quota/i.test(error.message)
 
+// chrome.storage can reject transiently (e.g. "Error: No SW" while the service
+// worker is starting/stopping or reloading). Retry idempotent storage calls
+// with exponential backoff before surfacing an error.
+const STORAGE_RETRY_DELAYS_MS = [50, 200, 500] as const
+
+async function withStorageRetry<T>(op: () => Promise<T>): Promise<T> {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await op()
+    } catch (error) {
+      if (isQuotaError(error) || attempt >= STORAGE_RETRY_DELAYS_MS.length) {
+        throw error
+      }
+      await new Promise((resolve) => setTimeout(resolve, STORAGE_RETRY_DELAYS_MS[attempt]))
+    }
+  }
+}
+
+function asArray<T>(value: unknown): T[] {
+  if (Array.isArray(value)) return value as T[]
+  if (value && typeof value === 'object') {
+    const keys = Object.keys(value)
+    if (keys.length > 0 && keys.every((k) => /^\d+$/.test(k))) {
+      return keys.sort((a, b) => Number(a) - Number(b)).map((k) => (value as Record<string, T>)[k])
+    }
+  }
+  return []
+}
+
+function normalizeAppSettings(raw: unknown): AppSettings {
+  if (!raw || typeof raw !== 'object') {
+    return { ...DEFAULT_SETTINGS, proxyConfigs: [] }
+  }
+  const obj = raw as Record<string, unknown>
+  const proxyConfigs = asArray<unknown>(obj.proxyConfigs).filter(
+    (item): item is AppSettings['proxyConfigs'][number] =>
+      !!item && typeof item === 'object' && typeof (item as { name?: unknown }).name === 'string'
+  )
+
+  return {
+    quickSwitchEnabled:
+      typeof obj.quickSwitchEnabled === 'boolean'
+        ? obj.quickSwitchEnabled
+        : DEFAULT_SETTINGS.quickSwitchEnabled,
+    showQuickSettings:
+      typeof obj.showQuickSettings === 'boolean'
+        ? obj.showQuickSettings
+        : DEFAULT_SETTINGS.showQuickSettings,
+    viewMode:
+      obj.viewMode === 'list' || obj.viewMode === 'grid' ? obj.viewMode : DEFAULT_SETTINGS.viewMode,
+    activeScriptId: typeof obj.activeScriptId === 'string' ? obj.activeScriptId : null,
+    proxyConfigs,
+    disableProxyOnStartup:
+      typeof obj.disableProxyOnStartup === 'boolean'
+        ? obj.disableProxyOnStartup
+        : DEFAULT_SETTINGS.disableProxyOnStartup,
+    autoReloadOnProxySwitch:
+      typeof obj.autoReloadOnProxySwitch === 'boolean'
+        ? obj.autoReloadOnProxySwitch
+        : DEFAULT_SETTINGS.autoReloadOnProxySwitch,
+  }
+}
+
+const autoRuleCredKey = (ruleId: string | undefined, index: number): string =>
+  `autoProxy.rule.${ruleId || index}`
+
+const autoSubCredKey = (subId: string | undefined, index: number): string =>
+  `autoProxy.subscription.${subId || index}`
+
+const AUTO_FALLBACK_CRED_KEY = 'autoProxy.fallbackInlineProxy'
+
 // biome-ignore lint/complexity/noStaticOnlyClass: Service class pattern provides namespace and consistent API
 export class StorageService {
   // Cache for settings to reduce storage reads
@@ -154,10 +225,7 @@ export class StorageService {
   private static readonly CACHE_TIMEOUT = 30000 // 30 seconds cache timeout
 
   /**
-   * Saves settings to the appropriate storage area based on size
-   */
-  /**
-   * Strip username/password from a ProxyServer for safe sync storage
+   * Strip username/password from a ProxyServer for safe sync/local storage
    */
   private static stripCredentials(server: ProxyServer | undefined): ProxyServer | undefined {
     if (!server) return server
@@ -166,27 +234,41 @@ export class StorageService {
   }
 
   /**
-   * Extract credentials from all proxy servers in a config
+   * Extract credentials from all proxy servers in a config, including
+   * Auto-Proxy inline rule proxies, subscription inline proxies, and fallback inline proxy.
    */
   private static extractCredentials(
     config: AppSettings['proxyConfigs'][0]
   ): Record<string, { username: string; password: string }> {
     const creds: Record<string, { username: string; password: string }> = {}
-    const servers: Record<string, ProxyServer | undefined> = {
-      singleProxy: config.rules?.singleProxy,
-      proxyForHttp: config.rules?.proxyForHttp,
-      proxyForHttps: config.rules?.proxyForHttps,
-      proxyForFtp: config.rules?.proxyForFtp,
-      fallbackProxy: config.rules?.fallbackProxy,
-    }
-    for (const [key, server] of Object.entries(servers)) {
+    const recordIfPresent = (key: string, server: ProxyServer | undefined) => {
       if (server?.username || server?.password) {
         creds[key] = { username: server.username || '', password: server.password || '' }
       }
     }
+
+    recordIfPresent('singleProxy', config.rules?.singleProxy)
+    recordIfPresent('proxyForHttp', config.rules?.proxyForHttp)
+    recordIfPresent('proxyForHttps', config.rules?.proxyForHttps)
+    recordIfPresent('proxyForFtp', config.rules?.proxyForFtp)
+    recordIfPresent('fallbackProxy', config.rules?.fallbackProxy)
+
+    if (config.autoProxy) {
+      recordIfPresent(AUTO_FALLBACK_CRED_KEY, config.autoProxy.fallbackInlineProxy)
+      config.autoProxy.rules?.forEach((rule, index) => {
+        recordIfPresent(autoRuleCredKey(rule.id, index), rule.inlineProxy)
+      })
+      config.autoProxy.subscriptions?.forEach((sub, index) => {
+        recordIfPresent(autoSubCredKey(sub.id, index), sub.inlineProxy)
+      })
+    }
+
     return creds
   }
 
+  /**
+   * Saves settings to the appropriate storage area based on size
+   */
   static saveSettings = withErrorHandling(async (settings: AppSettings): Promise<void> => {
     // Clone settings to avoid modifying the original.
     // JSON roundtrip is required — structuredClone throws DOMException
@@ -199,6 +281,8 @@ export class StorageService {
         const creds = this.extractCredentials(config)
         if (Object.keys(creds).length > 0) {
           await CredentialService.saveCredentials(config.id, creds)
+        } else {
+          await CredentialService.deleteCredentials(config.id)
         }
       }
     }
@@ -215,7 +299,7 @@ export class StorageService {
       .filter((c) => c.id && c.autoProxy)
       .map((c) => c.id as string)
     const mirroredRules = autoConfigIds.length
-      ? await chrome.storage.local.get(autoConfigIds.map(autoRulesKey))
+      ? await withStorageRetry(() => chrome.storage.local.get(autoConfigIds.map(autoRulesKey)))
       : {}
     const ownsRulesOf = (configId: string): boolean => autoRulesKey(configId) in mirroredRules
 
@@ -234,6 +318,37 @@ export class StorageService {
               proxyForHttps: this.stripCredentials(config.rules.proxyForHttps),
               proxyForFtp: this.stripCredentials(config.rules.proxyForFtp),
               fallbackProxy: this.stripCredentials(config.rules.fallbackProxy),
+            },
+          }
+        }
+
+        // Strip Auto-Proxy inline credentials before mirroring to local or writing to sync
+        if (config.autoProxy) {
+          config = {
+            ...config,
+            autoProxy: {
+              ...config.autoProxy,
+              ...(config.autoProxy.fallbackInlineProxy !== undefined
+                ? {
+                    fallbackInlineProxy: this.stripCredentials(
+                      config.autoProxy.fallbackInlineProxy
+                    ),
+                  }
+                : {}),
+              rules: (config.autoProxy.rules ?? []).map((rule) =>
+                rule.inlineProxy !== undefined
+                  ? { ...rule, inlineProxy: this.stripCredentials(rule.inlineProxy) }
+                  : rule
+              ),
+              ...(config.autoProxy.subscriptions !== undefined
+                ? {
+                    subscriptions: config.autoProxy.subscriptions.map((sub) =>
+                      sub.inlineProxy !== undefined
+                        ? { ...sub, inlineProxy: this.stripCredentials(sub.inlineProxy) }
+                        : sub
+                    ),
+                  }
+                : {}),
             },
           }
         }
@@ -344,7 +459,7 @@ export class StorageService {
   private static async writeSyncSettings(baseSettings: AppSettings): Promise<void> {
     const sync = chrome.storage.sync
     let json = JSON.stringify(baseSettings)
-    const existing = await sync.get(null)
+    const existing = await withStorageRetry(() => sync.get(null))
     const previousMeta = existing[SETTINGS_META_KEY] as SettingsMeta | undefined
 
     // Never publish over a layout this device cannot currently read in full —
@@ -415,7 +530,7 @@ export class StorageService {
     }
 
     try {
-      await sync.set(items)
+      await withStorageRetry(() => sync.set(items))
     } catch (error) {
       // Chunking sidesteps the per-item cap; what's left is sync's 100 KB total.
       // Surface that as an actionable message instead of Chrome's raw error.
@@ -450,12 +565,12 @@ export class StorageService {
     rulesLocal: boolean
   }> {
     const sync = chrome.storage.sync
-    const stored = await sync.get([SETTINGS_KEY, SETTINGS_META_KEY])
+    const stored = await withStorageRetry(() => sync.get([SETTINGS_KEY, SETTINGS_META_KEY]))
     const meta = stored[SETTINGS_META_KEY] as SettingsMeta | undefined
 
     if (meta && meta.chunks > 0) {
       const keys = Array.from({ length: meta.chunks }, (_, i) => chunkKey(i))
-      const parts = await sync.get(keys)
+      const parts = await withStorageRetry(() => sync.get(keys))
       const json = keys.map((key) => parts[key] ?? '').join('')
       if (meta.length !== undefined && json.length !== meta.length) {
         // Detail goes to the log; the thrown message may reach the user when a
@@ -509,7 +624,9 @@ export class StorageService {
       let rulesLocal = false
       try {
         const read = await StorageService.readSyncSettings()
-        baseSettings = read.settings ?? DEFAULT_SETTINGS
+        baseSettings = read.settings
+          ? normalizeAppSettings(read.settings)
+          : { ...DEFAULT_SETTINGS, proxyConfigs: [] }
         rulesLocal = read.rulesLocal
       } catch (error) {
         // A chunked write from another device may have only partially arrived.
@@ -522,7 +639,7 @@ export class StorageService {
         throw error
       }
 
-      // Resolve any script references and restore subscription cached rules
+      // Resolve any script references, offloaded rules, and encrypted credentials
       const resolvedSettings: AppSettings = {
         ...baseSettings,
         proxyConfigs: await Promise.all(
@@ -540,32 +657,9 @@ export class StorageService {
               }
             }
 
-            // Restore credentials from encrypted local storage
-            if (config.id) {
-              const creds = await CredentialService.loadCredentials(config.id)
-              if (creds && config.rules) {
-                const restoreServer = (
-                  server: ProxyServer | undefined,
-                  key: string
-                ): ProxyServer | undefined => {
-                  if (!server || !creds[key]) return server
-                  return { ...server, username: creds[key].username, password: creds[key].password }
-                }
-                config = {
-                  ...config,
-                  rules: {
-                    ...config.rules,
-                    singleProxy: restoreServer(config.rules.singleProxy, 'singleProxy'),
-                    proxyForHttp: restoreServer(config.rules.proxyForHttp, 'proxyForHttp'),
-                    proxyForHttps: restoreServer(config.rules.proxyForHttps, 'proxyForHttps'),
-                    proxyForFtp: restoreServer(config.rules.proxyForFtp, 'proxyForFtp'),
-                    fallbackProxy: restoreServer(config.rules.fallbackProxy, 'fallbackProxy'),
-                  },
-                }
-              }
-            }
-
             // Restore Auto-Proxy rules that were too large to keep in sync
+            // (done before credential restoration so inline proxy credentials
+            // on spilled rules are also hydrated).
             if (rulesLocal && config.autoProxy && config.id) {
               const rules = await this.getAutoProxyRules(config.id)
               if (rules) {
@@ -590,6 +684,77 @@ export class StorageService {
               }
             }
 
+            // Restore credentials from encrypted local storage
+            if (config.id) {
+              const creds = await CredentialService.loadCredentials(config.id)
+              if (creds) {
+                const restoreServer = (
+                  server: ProxyServer | undefined,
+                  key: string
+                ): ProxyServer | undefined => {
+                  if (!server || !creds[key]) return server
+                  return { ...server, username: creds[key].username, password: creds[key].password }
+                }
+
+                if (config.rules) {
+                  config = {
+                    ...config,
+                    rules: {
+                      ...config.rules,
+                      singleProxy: restoreServer(config.rules.singleProxy, 'singleProxy'),
+                      proxyForHttp: restoreServer(config.rules.proxyForHttp, 'proxyForHttp'),
+                      proxyForHttps: restoreServer(config.rules.proxyForHttps, 'proxyForHttps'),
+                      proxyForFtp: restoreServer(config.rules.proxyForFtp, 'proxyForFtp'),
+                      fallbackProxy: restoreServer(config.rules.fallbackProxy, 'fallbackProxy'),
+                    },
+                  }
+                }
+
+                if (config.autoProxy) {
+                  config = {
+                    ...config,
+                    autoProxy: {
+                      ...config.autoProxy,
+                      ...(config.autoProxy.fallbackInlineProxy !== undefined
+                        ? {
+                            fallbackInlineProxy: restoreServer(
+                              config.autoProxy.fallbackInlineProxy,
+                              AUTO_FALLBACK_CRED_KEY
+                            ),
+                          }
+                        : {}),
+                      rules: (config.autoProxy.rules ?? []).map((rule, index) =>
+                        rule.inlineProxy !== undefined
+                          ? {
+                              ...rule,
+                              inlineProxy: restoreServer(
+                                rule.inlineProxy,
+                                autoRuleCredKey(rule.id, index)
+                              ),
+                            }
+                          : rule
+                      ),
+                      ...(config.autoProxy.subscriptions !== undefined
+                        ? {
+                            subscriptions: config.autoProxy.subscriptions.map((sub, index) =>
+                              sub.inlineProxy !== undefined
+                                ? {
+                                    ...sub,
+                                    inlineProxy: restoreServer(
+                                      sub.inlineProxy,
+                                      autoSubCredKey(sub.id, index)
+                                    ),
+                                  }
+                                : sub
+                            ),
+                          }
+                        : {}),
+                    },
+                  }
+                }
+              }
+            }
+
             return config
           })
         ),
@@ -606,11 +771,31 @@ export class StorageService {
   )
 
   /**
+   * Remove orphaned local-storage entries (`script_<id>`, `sub_rules_<id>`,
+   * `auto_rules_<id>`) and encrypted credentials for a deleted proxy config.
+   */
+  static async cleanupConfigData(configId: string): Promise<void> {
+    if (!configId) return
+    await Promise.all([
+      withStorageRetry(() =>
+        chrome.storage.local.remove([
+          `script_${configId}`,
+          `sub_rules_${configId}`,
+          autoRulesKey(configId),
+        ])
+      ).catch((error) => {
+        logger.error(`Failed to clean up local storage for config ${configId}:`, error)
+      }),
+      CredentialService.deleteCredentials(configId),
+    ])
+  }
+
+  /**
    * Stores large script data in local storage
    */
   private static storeScriptData = withErrorHandling(
     async (scriptId: string, data: string): Promise<void> => {
-      await chrome.storage.local.set({ [`script_${scriptId}`]: data })
+      await withStorageRetry(() => chrome.storage.local.set({ [`script_${scriptId}`]: data }))
     },
     ERROR_TYPES.SAVE_SCRIPT
   )
@@ -620,7 +805,9 @@ export class StorageService {
    */
   private static storeSubscriptionRules = withErrorHandling(
     async (configId: string, rulesMap: Record<string, string[]>): Promise<void> => {
-      await chrome.storage.local.set({ [`sub_rules_${configId}`]: rulesMap })
+      await withStorageRetry(() =>
+        chrome.storage.local.set({ [`sub_rules_${configId}`]: rulesMap })
+      )
     },
     ERROR_TYPES.SAVE_SCRIPT
   )
@@ -631,7 +818,7 @@ export class StorageService {
    */
   private static storeAutoProxyRules = withErrorHandling(
     async (configId: string, rules: AutoProxyRule[]): Promise<void> => {
-      await chrome.storage.local.set({ [autoRulesKey(configId)]: rules })
+      await withStorageRetry(() => chrome.storage.local.set({ [autoRulesKey(configId)]: rules }))
     },
     ERROR_TYPES.SAVE_SCRIPT
   )
@@ -641,7 +828,7 @@ export class StorageService {
    */
   private static getAutoProxyRules = withErrorHandlingAndFallback(
     async (configId: string): Promise<AutoProxyRule[] | null> => {
-      const data = await chrome.storage.local.get(autoRulesKey(configId))
+      const data = await withStorageRetry(() => chrome.storage.local.get(autoRulesKey(configId)))
       return (data[autoRulesKey(configId)] as AutoProxyRule[] | undefined) ?? null
     },
     ERROR_TYPES.FETCH_SETTINGS,
@@ -653,7 +840,7 @@ export class StorageService {
    */
   private static getSubscriptionRules = withErrorHandlingAndFallback(
     async (configId: string): Promise<Record<string, string[]> | null> => {
-      const data = await chrome.storage.local.get(`sub_rules_${configId}`)
+      const data = await withStorageRetry(() => chrome.storage.local.get(`sub_rules_${configId}`))
       return (data[`sub_rules_${configId}`] as Record<string, string[]> | undefined) || null
     },
     ERROR_TYPES.FETCH_SETTINGS,
@@ -665,7 +852,7 @@ export class StorageService {
    */
   private static getScriptData = withErrorHandlingAndFallback(
     async (scriptId: string): Promise<string | null> => {
-      const data = await chrome.storage.local.get(`script_${scriptId}`)
+      const data = await withStorageRetry(() => chrome.storage.local.get(`script_${scriptId}`))
       return (data[`script_${scriptId}`] as string | undefined) || null
     },
     ERROR_TYPES.FETCH_SETTINGS,
@@ -686,7 +873,7 @@ export class StorageService {
   static migrateStorage = withErrorHandling(async (): Promise<void> => {
     // Already on the manifest layout — nothing to migrate, and skipping the
     // rewrite avoids burning a sync write on every popup/options open.
-    const current = await chrome.storage.sync.get(SETTINGS_META_KEY)
+    const current = await withStorageRetry(() => chrome.storage.sync.get(SETTINGS_META_KEY))
     if (current[SETTINGS_META_KEY]) return
 
     // Legacy single-key layout: re-save through the current write path.
@@ -704,7 +891,9 @@ export class StorageService {
   static savePreferences = withErrorHandling(
     async (preferences: Partial<Settings>): Promise<void> => {
       const current = await StorageService.getPreferences()
-      await chrome.storage.sync.set({ preferences: { ...current, ...preferences } })
+      await withStorageRetry(() =>
+        chrome.storage.sync.set({ preferences: { ...current, ...preferences } })
+      )
     },
     ERROR_TYPES.SAVE_SETTINGS
   )
@@ -714,7 +903,7 @@ export class StorageService {
    */
   static getPreferences = withErrorHandlingAndFallback(
     async (): Promise<Settings> => {
-      const data = await chrome.storage.sync.get('preferences')
+      const data = await withStorageRetry(() => chrome.storage.sync.get('preferences'))
       const stored = data.preferences as Partial<Settings> | undefined
       return {
         notifications: stored?.notifications ?? true,
