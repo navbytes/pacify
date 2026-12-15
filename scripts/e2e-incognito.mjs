@@ -272,19 +272,25 @@ async function main() {
       targetId: popupTargetId,
       flatten: true,
     })
-    const popupHeading = await evalInSession(
-      cdp,
-      popupSession,
-      `(async () => {
-        const deadline = Date.now() + 8000;
-        while (Date.now() < deadline) {
-          const h1 = document.querySelector('h1');
-          if (h1 && h1.textContent?.trim()) return h1.textContent.trim();
-          await new Promise((r) => setTimeout(r, 50));
-        }
-        return '';
-      })()`
-    )
+    let popupHeading = ''
+    const popupDeadline = Date.now() + 10_000
+    while (Date.now() < popupDeadline && !popupHeading) {
+      try {
+        popupHeading = await evalInSession(
+          cdp,
+          popupSession,
+          `(() => {
+            if (!location.href.endsWith('/popup.html')) return '';
+            const h1 = document.querySelector('h1');
+            return h1 && h1.textContent ? h1.textContent.trim() : '';
+          })()`
+        )
+      } catch (err) {
+        // Initial about:blank execution context is destroyed as popup.html commits.
+        if (!String(err).includes('Execution context was destroyed')) throw err
+      }
+      if (!popupHeading) await sleep(50)
+    }
     check('popup mounts cleanly alongside incognito window', popupHeading === 'PACify', popupHeading)
 
     // Verify no incognito tab URL leaked into local or sync storage.
