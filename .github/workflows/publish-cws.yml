@@ -1,8 +1,8 @@
 name: Publish to Chrome Web Store
 
-# Manual-only by design: releasing to GitHub is automated, but submitting
-# to the Chrome Web Store is a human decision. Trigger this from the
-# Actions tab once a GitHub Release exists.
+# Dispatched automatically by release.yml whenever a new GitHub Release is
+# created (with `publish=true`), and can also be triggered manually from the
+# Actions tab (`workflow_dispatch`) for draft uploads or re-submissions.
 #
 # Uses the Chrome Web Store API v2 with service-account auth (the v1
 # OAuth refresh-token flow is deprecated; support ends 2026-10-15).
@@ -15,8 +15,8 @@ name: Publish to Chrome Web Store
 #      publisher ID. See:
 #      https://developer.chrome.com/docs/webstore/service-accounts
 #   3. Create a GitHub environment named `chrome-web-store` (Settings →
-#      Environments), add yourself as a required reviewer, and add these
-#      environment secrets:
+#      Environments), optionally add yourself as a required reviewer for
+#      manual approval gating, and add these environment secrets:
 #        CWS_SERVICE_ACCOUNT_JSON — contents of the JSON key file
 #        CHROME_PUBLISHER_ID      — publisher ID from the dashboard
 #        CHROME_EXTENSION_ID      — the extension's ID
@@ -43,11 +43,11 @@ concurrency:
 jobs:
   publish:
     name: Upload release zip to the store
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    # Store credentials live as environment secrets gated by a required
-    # reviewer, so nothing can read them without a manual approval click.
+    # Store credentials live as environment secrets in `chrome-web-store`
+    # (which enforces required-reviewer approval when configured).
     environment: chrome-web-store
     steps:
       - name: Verify Chrome Web Store credentials
