@@ -61,9 +61,9 @@ const checkboxStyles = checkboxLabelVariants()
       type="checkbox"
       id="useSharedProxy"
       bind:checked={useSharedProxy}
-      class={checkboxStyles.checkbox}
+      class={checkboxStyles.checkbox()}
     >
-    <label for="useSharedProxy" class={checkboxStyles.label}>
+    <label for="useSharedProxy" class={checkboxStyles.label()}>
       {I18nService.getMessage('useSameProxy')}
     </label>
   </FlexGroup>
