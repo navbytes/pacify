@@ -500,5 +500,19 @@
   "patternHelpRegex": {"message":"Expression régulière testée sur le nom d'hôte, ex."},
   "patternHelpCidr": {"message":"Correspond aux adresses IP d'une plage CIDR, ex."},
   "syncStorageQuotaExceeded": {"message":"Vos paramètres sont trop volumineux pour le stockage de synchronisation de Chrome (max 100 Ko). Supprimez quelques règles ou configurations de proxy, puis réessayez."},
-  "syncStorageIncomplete": {"message":"Vos paramètres sont encore en cours de synchronisation avec cet appareil. Patientez un instant, puis réessayez."}
+  "syncStorageIncomplete": {"message":"Vos paramètres sont encore en cours de synchronisation avec cet appareil. Patientez un instant, puis réessayez."},
+  "turnOff": {"message":"Désactiver"},
+  "edit": {"message":"Modifier"},
+  "description": {"message":"Description"},
+  "unknownProxy": {"message":"Proxy inconnu"},
+  "deleteRuleTitle": {"message":"Supprimer la règle"},
+  "deleteRuleMessage": {"message":"Voulez-vous vraiment supprimer la règle « $1 » ?","placeholders":{"1":{"content":"$1","example":"*.example.com"}}},
+  "dropError": {"message":"Impossible de déposer l’élément"},
+  "editorInitFailed": {"message":"Échec de l’initialisation de l’éditeur de code"},
+  "pacScriptRefreshFailed": {"message":"Échec de l’actualisation du script PAC"},
+  "modeDirect": {"message":"Direct"},
+  "modeAutoDetect": {"message":"Détection automatique"},
+  "modePacScript": {"message":"Script PAC"},
+  "modeManual": {"message":"Manuel"},
+  "modeSystem": {"message":"Système"}
 }

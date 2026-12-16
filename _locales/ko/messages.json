@@ -500,5 +500,19 @@
   "patternHelpRegex": {"message":"호스트 이름에 대해 테스트되는 정규식. 예:"},
   "patternHelpCidr": {"message":"CIDR 범위 내의 IP 주소와 일치합니다. 예:"},
   "syncStorageQuotaExceeded": {"message":"설정이 너무 커서 Chrome 동기화 저장소에 저장할 수 없습니다(최대 100 KB). 일부 규칙이나 프록시 구성을 삭제한 후 다시 시도하세요."},
-  "syncStorageIncomplete": {"message":"설정이 아직 이 기기로 동기화되는 중입니다. 잠시 후 다시 시도하세요."}
+  "syncStorageIncomplete": {"message":"설정이 아직 이 기기로 동기화되는 중입니다. 잠시 후 다시 시도하세요."},
+  "turnOff": {"message":"끄기"},
+  "edit": {"message":"편집"},
+  "description": {"message":"설명"},
+  "unknownProxy": {"message":"알 수 없는 프록시"},
+  "deleteRuleTitle": {"message":"규칙 삭제"},
+  "deleteRuleMessage": {"message":"\"$1\" 규칙을 삭제하시겠습니까?","placeholders":{"1":{"content":"$1","example":"*.example.com"}}},
+  "dropError": {"message":"항목을 놓지 못했습니다"},
+  "editorInitFailed": {"message":"코드 편집기를 초기화하지 못했습니다"},
+  "pacScriptRefreshFailed": {"message":"PAC 스크립트를 새로고침하지 못했습니다"},
+  "modeDirect": {"message":"직접 연결"},
+  "modeAutoDetect": {"message":"자동 감지"},
+  "modePacScript": {"message":"PAC 스크립트"},
+  "modeManual": {"message":"수동"},
+  "modeSystem": {"message":"시스템"}
 }

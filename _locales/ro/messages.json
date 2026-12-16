@@ -500,5 +500,19 @@
   "patternHelpRegex": {"message":"Expresie regulată testată pe numele de gazdă, ex.:"},
   "patternHelpCidr": {"message":"Se potrivește cu adrese IP dintr-un interval CIDR, ex.:"},
   "syncStorageQuotaExceeded": {"message":"Setările dvs. sunt prea mari pentru stocarea de sincronizare Chrome (max. 100 KB). Eliminați câteva reguli sau configurații de proxy și încercați din nou."},
-  "syncStorageIncomplete": {"message":"Setările dvs. încă se sincronizează cu acest dispozitiv. Așteptați un moment și încercați din nou."}
+  "syncStorageIncomplete": {"message":"Setările dvs. încă se sincronizează cu acest dispozitiv. Așteptați un moment și încercați din nou."},
+  "turnOff": {"message":"Dezactivează"},
+  "edit": {"message":"Editează"},
+  "description": {"message":"Descriere"},
+  "unknownProxy": {"message":"Proxy necunoscut"},
+  "deleteRuleTitle": {"message":"Șterge regula"},
+  "deleteRuleMessage": {"message":"Sigur doriți să ștergeți regula \"$1\"?","placeholders":{"1":{"content":"$1","example":"*.example.com"}}},
+  "dropError": {"message":"Nu s-a putut plasa elementul"},
+  "editorInitFailed": {"message":"Inițializarea editorului de cod a eșuat"},
+  "pacScriptRefreshFailed": {"message":"Reîmprospătarea scriptului PAC a eșuat"},
+  "modeDirect": {"message":"Direct"},
+  "modeAutoDetect": {"message":"Detectare automată"},
+  "modePacScript": {"message":"Script PAC"},
+  "modeManual": {"message":"Manual"},
+  "modeSystem": {"message":"Sistem"}
 }

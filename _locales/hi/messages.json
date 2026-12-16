@@ -500,5 +500,19 @@
   "patternHelpRegex": {"message":"होस्टनाम के विरुद्ध परीक्षित रेगुलर एक्सप्रेशन, जैसे"},
   "patternHelpCidr": {"message":"किसी CIDR रेंज के भीतर IP पतों से मिलान करता है, जैसे"},
   "syncStorageQuotaExceeded": {"message":"आपकी सेटिंग्स Chrome के सिंक स्टोरेज के लिए बहुत बड़ी हैं (अधिकतम 100 KB)। कुछ नियम या प्रॉक्सी कॉन्फ़िगरेशन हटाकर फिर से प्रयास करें।"},
-  "syncStorageIncomplete": {"message":"आपकी सेटिंग्स अभी भी इस डिवाइस पर सिंक हो रही हैं। थोड़ा प्रतीक्षा करें और फिर से प्रयास करें।"}
+  "syncStorageIncomplete": {"message":"आपकी सेटिंग्स अभी भी इस डिवाइस पर सिंक हो रही हैं। थोड़ा प्रतीक्षा करें और फिर से प्रयास करें।"},
+  "turnOff": {"message":"बंद करें"},
+  "edit": {"message":"संपादित करें"},
+  "description": {"message":"विवरण"},
+  "unknownProxy": {"message":"अज्ञात प्रॉक्सी"},
+  "deleteRuleTitle": {"message":"नियम हटाएँ"},
+  "deleteRuleMessage": {"message":"क्या आप वाकई नियम \"$1\" हटाना चाहते हैं?","placeholders":{"1":{"content":"$1","example":"*.example.com"}}},
+  "dropError": {"message":"आइटम छोड़ने में विफल"},
+  "editorInitFailed": {"message":"कोड संपादक प्रारंभ करने में विफल"},
+  "pacScriptRefreshFailed": {"message":"PAC स्क्रिप्ट रीफ़्रेश करने में विफल"},
+  "modeDirect": {"message":"प्रत्यक्ष"},
+  "modeAutoDetect": {"message":"स्वतः पहचान"},
+  "modePacScript": {"message":"PAC स्क्रिप्ट"},
+  "modeManual": {"message":"मैनुअल"},
+  "modeSystem": {"message":"सिस्टम"}
 }

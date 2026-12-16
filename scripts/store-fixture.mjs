@@ -654,21 +654,7 @@ export async function launchFixture() {
     return page
   }
 
-  const openPopup = async (opts = {}) => {
-    const page = await openPage('popup.html', { width: 384, height: 540, ...opts })
-    // Guard against missing `turnOff` i18n key returning raw key name in current dist
-    await page.eval(`(() => {
-      for (const btn of document.querySelectorAll('button')) {
-        if (btn.textContent?.trim() === 'turnOff') btn.textContent = 'Turn off';
-      }
-      new MutationObserver(() => {
-        for (const btn of document.querySelectorAll('button')) {
-          if (btn.textContent?.trim() === 'turnOff') btn.textContent = 'Turn off';
-        }
-      }).observe(document.body, { childList: true, subtree: true });
-    })()`)
-    return page
-  }
+  const openPopup = (opts = {}) => openPage('popup.html', { width: 384, height: 540, ...opts })
   const openOptions = (opts = {}) => openPage('options.html', { width: 1280, height: 800, ...opts })
 
   const close = async () => {

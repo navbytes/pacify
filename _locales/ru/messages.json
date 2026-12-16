@@ -500,5 +500,19 @@
   "patternHelpRegex": {"message":"Регулярное выражение, проверяемое по имени хоста, например:"},
   "patternHelpCidr": {"message":"Совпадает с IP-адресами в диапазоне CIDR, например:"},
   "syncStorageQuotaExceeded": {"message":"Ваши настройки слишком велики для синхронизируемого хранилища Chrome (макс. 100 КБ). Удалите часть правил или конфигураций прокси и повторите попытку."},
-  "syncStorageIncomplete": {"message":"Ваши настройки ещё синхронизируются с этим устройством. Подождите немного и повторите попытку."}
+  "syncStorageIncomplete": {"message":"Ваши настройки ещё синхронизируются с этим устройством. Подождите немного и повторите попытку."},
+  "turnOff": {"message":"Выключить"},
+  "edit": {"message":"Изменить"},
+  "description": {"message":"Описание"},
+  "unknownProxy": {"message":"Неизвестный прокси"},
+  "deleteRuleTitle": {"message":"Удалить правило"},
+  "deleteRuleMessage": {"message":"Вы уверены, что хотите удалить правило «$1»?","placeholders":{"1":{"content":"$1","example":"*.example.com"}}},
+  "dropError": {"message":"Не удалось переместить элемент"},
+  "editorInitFailed": {"message":"Не удалось инициализировать редактор кода"},
+  "pacScriptRefreshFailed": {"message":"Не удалось обновить PAC-скрипт"},
+  "modeDirect": {"message":"Прямое"},
+  "modeAutoDetect": {"message":"Автоопределение"},
+  "modePacScript": {"message":"PAC-скрипт"},
+  "modeManual": {"message":"Вручную"},
+  "modeSystem": {"message":"Системный"}
 }

@@ -500,5 +500,19 @@
   "patternHelpRegex": {"message":"Regulärer Ausdruck, der gegen den Hostnamen geprüft wird, z. B."},
   "patternHelpCidr": {"message":"Stimmt mit IP-Adressen innerhalb eines CIDR-Bereichs überein, z. B."},
   "syncStorageQuotaExceeded": {"message":"Ihre Einstellungen sind zu groß für den Chrome-Sync-Speicher (max. 100 KB). Entfernen Sie einige Regeln oder Proxy-Konfigurationen und versuchen Sie es erneut."},
-  "syncStorageIncomplete": {"message":"Ihre Einstellungen werden noch mit diesem Gerät synchronisiert. Warten Sie einen Moment und versuchen Sie es erneut."}
+  "syncStorageIncomplete": {"message":"Ihre Einstellungen werden noch mit diesem Gerät synchronisiert. Warten Sie einen Moment und versuchen Sie es erneut."},
+  "turnOff": {"message":"Ausschalten"},
+  "edit": {"message":"Bearbeiten"},
+  "description": {"message":"Beschreibung"},
+  "unknownProxy": {"message":"Unbekannter Proxy"},
+  "deleteRuleTitle": {"message":"Regel löschen"},
+  "deleteRuleMessage": {"message":"Möchten Sie die Regel \"$1\" wirklich löschen?","placeholders":{"1":{"content":"$1","example":"*.example.com"}}},
+  "dropError": {"message":"Element konnte nicht abgelegt werden"},
+  "editorInitFailed": {"message":"Code-Editor konnte nicht initialisiert werden"},
+  "pacScriptRefreshFailed": {"message":"PAC-Skript konnte nicht aktualisiert werden"},
+  "modeDirect": {"message":"Direkt"},
+  "modeAutoDetect": {"message":"Automatisch erkennen"},
+  "modePacScript": {"message":"PAC-Skript"},
+  "modeManual": {"message":"Manuell"},
+  "modeSystem": {"message":"System"}
 }
