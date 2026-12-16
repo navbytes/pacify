@@ -1,6 +1,6 @@
 import { ERROR_TYPES } from '@/interfaces'
 import { ALERT_TYPES } from '@/interfaces/error'
-import { type ToastType, toastStore } from '@/stores/toastStore'
+import type { ToastType } from '@/stores/toastStore'
 import { I18nService } from './i18n/i18nService'
 
 /**
@@ -31,6 +31,19 @@ interface NotificationOptions {
 export class NotificationService {
   private static readonly DEFAULT_ICON = 'icons/icon128.png'
   private static readonly EXTENSION_NAME = 'Pacify'
+
+  /**
+   * Lazily show an in-app toast. Kept as a dynamic import so the MV3
+   * background service worker never statically pulls in Svelte's DOM runtime.
+   */
+  private static async showToast(
+    message: string,
+    type: ToastType = 'info',
+    duration = 3000
+  ): Promise<void> {
+    const { toastStore } = await import('@/stores/toastStore')
+    toastStore.show(message, type, duration)
+  }
 
   /**
    * Check if Chrome notifications are enabled in user settings
@@ -71,7 +84,7 @@ export class NotificationService {
 
     // For foreground context, prefer toasts
     if (context === 'foreground' && NotificationService.isUIContext()) {
-      toastStore.show(message, type, duration)
+      await NotificationService.showToast(message, type, duration)
       return
     }
 
@@ -89,12 +102,12 @@ export class NotificationService {
         console.error('Failed to show Chrome notification:', error)
         // Fallback to toast if in UI context
         if (NotificationService.isUIContext()) {
-          toastStore.show(message, type, duration)
+          await NotificationService.showToast(message, type, duration)
         }
       }
     } else if (NotificationService.isUIContext()) {
       // Fallback to toast if notifications disabled but we're in UI
-      toastStore.show(message, type, duration)
+      await NotificationService.showToast(message, type, duration)
     }
   }
 
@@ -199,7 +212,7 @@ export class NotificationService {
   static alert(message: ALERT_TYPES | string): void {
     // In UI context, use toast
     if (NotificationService.isUIContext()) {
-      toastStore.show(message, 'warning', 4000)
+      void NotificationService.showToast(message, 'warning', 4000)
     } else {
       // In service worker, just log
       console.info(`[ALERT] ${message}`)

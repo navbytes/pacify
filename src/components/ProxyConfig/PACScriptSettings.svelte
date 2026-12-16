@@ -422,9 +422,9 @@ onDestroy(async () => {
         type="checkbox"
         id="pacMandatory"
         bind:checked={pacMandatory}
-        class={checkboxStyles.checkbox}
+        class={checkboxStyles.checkbox()}
       >
-      <label for="pacMandatory" class={checkboxStyles.label}>
+      <label for="pacMandatory" class={checkboxStyles.label()}>
         {I18nService.getMessage('mandatoryPacScript')}
       </label>
     </FlexGroup>
