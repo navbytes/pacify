@@ -27,6 +27,9 @@ jobs:
       contents: write # create the tag + GitHub Release
       pull-requests: write # hand the release PR back to release-please
       issues: write # ensure the "autorelease: tagged" label exists
+    outputs:
+      tag: ${{ steps.version.outputs.TAG }}
+      created: ${{ steps.guard.outputs.created }}
 
     steps:
       - name: Checkout code
@@ -40,6 +43,7 @@ jobs:
         run: |
           VERSION=$(jq -r '.version' manifest.json)
           echo "VERSION=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "TAG=v$VERSION" >> "$GITHUB_OUTPUT"
           echo "Detected version: $VERSION"
 
       - name: Check whether this version is already released
@@ -47,9 +51,11 @@ jobs:
         run: |
           if git rev-parse "v${{ steps.version.outputs.VERSION }}" >/dev/null 2>&1; then
             echo "exists=true" >> "$GITHUB_OUTPUT"
+            echo "created=false" >> "$GITHUB_OUTPUT"
             echo "::notice::Tag v${{ steps.version.outputs.VERSION }} already exists — skipping release."
           else
             echo "exists=false" >> "$GITHUB_OUTPUT"
+            echo "created=true" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Setup Bun
@@ -158,17 +164,35 @@ jobs:
               --add-label "autorelease: tagged" --remove-label "autorelease: pending"
           done
 
-      # Chrome Web Store submission is deliberately NOT part of this
-      # workflow — it is a manual, human-triggered step. Run the
-      # "Publish to Chrome Web Store" workflow (publish-cws.yml) from the
-      # Actions tab when ready to submit this release to the store.
-      - name: Note manual store publish step
-        if: steps.guard.outputs.exists == 'false'
+  publish:
+    name: Publish to Chrome Web Store
+    needs: release
+    if: needs.release.outputs.created == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ needs.release.outputs.tag }}
+    steps:
+      # Dispatched, not `uses:`-called: environment secrets arrive empty in a reusable workflow.
+      - name: Dispatch publish-cws and wait
         run: |
-          {
-            echo "## Next step: Chrome Web Store"
-            echo ""
-            echo "Release v${{ steps.version.outputs.VERSION }} is on GitHub."
-            echo "Store submission is manual: run the **Publish to Chrome Web Store**"
-            echo "workflow from the Actions tab when ready."
-          } >> "$GITHUB_STEP_SUMMARY"
+          BEFORE=$(date -u -d '5 seconds ago' +"%Y-%m-%dT%H:%M:%SZ")
+          gh workflow run publish-cws.yml --repo "$GITHUB_REPOSITORY" --ref "$TAG" -f tag="$TAG" -f publish=true
+          ID=""
+          for _ in $(seq 1 12); do
+            sleep 5
+            ID=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow publish-cws.yml --event workflow_dispatch --limit 10 \
+              --json databaseId,createdAt,headBranch \
+              | jq -r --arg tag "$TAG" --arg before "$BEFORE" \
+                '[.[] | select(.headBranch == $tag and .createdAt >= $before)] | .[0].databaseId // empty')
+            [ -n "$ID" ] && break
+          done
+          if [ -z "$ID" ]; then
+            echo "::error::Could not find dispatched publish-cws.yml run for $TAG"
+            exit 1
+          fi
+          echo "Watching publish-cws.yml run $ID for $TAG"
+          gh run watch "$ID" --repo "$GITHUB_REPOSITORY" --exit-status

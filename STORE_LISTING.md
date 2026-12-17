@@ -92,17 +92,28 @@ All configurations are stored in Chrome's built-in storage APIs. Proxy credentia
 
 ---
 
-## Store Assets Checklist
+## Store Assets
 
-- **Screenshots (1280×800 PNG, 24-bit no alpha, 3–5 images):**
-  1. Toolbar popup switcher (light & dark mode) showing active proxy status and Quick Switch rows
-  2. Options dashboard (Proxy Configs grid with color-coded cards & Quick Switch section)
-  3. Auto-Proxy rule editor + URL pattern tester
-  4. CodeMirror 6 PAC script editor with autocompletion
-  5. SwitchyOmega / FoxyProxy one-click import preview modal
-- **Promotional Tiles:**
-  - Small promo tile: `440×280` PNG (no alpha)
-  - Marquee promo tile: `1400×560` PNG (no alpha)
+All Chrome Web Store visual assets live under `store-listing/assets/` and are generated reproducibly from the built extension (`dist/`) plus backdrops under `store-listing/source/bg/` using headless Chrome CDP, ImageMagick, and `ffmpeg`:
+
+```bash
+bun run store:assets       # build dist/ + capture raw shots + compose PNG24 assets + build promo MP4
+bun run store:screenshots  # capture 2x DPR raw UI shots to store-listing/source/raw/ (gitignored)
+bun run store:compose      # compose 24-bit no-alpha PNGs under store-listing/assets/{screenshots,promo}/
+bun run store:video        # record live UI interactions & compose 1080p promo MP4
+```
+
+- **Screenshots (`1280×800` PNG24, no alpha):**
+  1. `store-listing/assets/screenshots/01-popup.png` — Toolbar popup switcher (light mode) with active status and Quick Switch rows
+  2. `store-listing/assets/screenshots/02-autoproxy.png` — Dark-mode Auto-Proxy rule editor showing domain routing rules & pattern tester
+  3. `store-listing/assets/screenshots/03-pac-editor.png` — Built-in CodeMirror 6 PAC script editor with syntax highlighting & live validation
+  4. `store-listing/assets/screenshots/04-dark-popup.png` — Dark-mode popup switcher highlighting encrypted local credentials
+  5. `store-listing/assets/screenshots/05-dashboard.png` — Options dashboard showcasing Quick Switch & SwitchyOmega / FoxyProxy migration
+- **Promotional Tiles (PNG24, no alpha):**
+  - Small promo tile (`440×280`): `store-listing/assets/promo/small-tile-440x280.png`
+  - Marquee promo tile (`1400×560`): `store-listing/assets/promo/marquee-1400x560.png`
+- **Promo Video (`1920×1080`, 30 fps, H.264, silent):**
+  - `store-listing/assets/video/pacify-promo.mp4`
 
 ## Support & Links
 

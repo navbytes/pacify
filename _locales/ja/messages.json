@@ -500,5 +500,19 @@
   "patternHelpRegex": {"message":"ホスト名に対してテストされる正規表現。例:"},
   "patternHelpCidr": {"message":"CIDR範囲内のIPアドレスに一致します。例:"},
   "syncStorageQuotaExceeded": {"message":"設定が Chrome の同期ストレージの上限を超えています（最大 100 KB）。ルールまたはプロキシ設定をいくつか削除してから、もう一度お試しください。"},
-  "syncStorageIncomplete": {"message":"設定はまだこの端末に同期中です。しばらく待ってからもう一度お試しください。"}
+  "syncStorageIncomplete": {"message":"設定はまだこの端末に同期中です。しばらく待ってからもう一度お試しください。"},
+  "turnOff": {"message":"オフにする"},
+  "edit": {"message":"編集"},
+  "description": {"message":"説明"},
+  "unknownProxy": {"message":"不明なプロキシ"},
+  "deleteRuleTitle": {"message":"ルールを削除"},
+  "deleteRuleMessage": {"message":"ルール \"$1\" を削除してもよろしいですか？","placeholders":{"1":{"content":"$1","example":"*.example.com"}}},
+  "dropError": {"message":"アイテムのドロップに失敗しました"},
+  "editorInitFailed": {"message":"コードエディターの初期化に失敗しました"},
+  "pacScriptRefreshFailed": {"message":"PAC スクリプトの更新に失敗しました"},
+  "modeDirect": {"message":"直接接続"},
+  "modeAutoDetect": {"message":"自動検出"},
+  "modePacScript": {"message":"PAC スクリプト"},
+  "modeManual": {"message":"手動"},
+  "modeSystem": {"message":"システム"}
 }

@@ -500,5 +500,19 @@
   "patternHelpRegex": {"message":"Regular expression tested against the hostname, e.g."},
   "patternHelpCidr": {"message":"Matches IP addresses within a CIDR range, e.g."},
   "syncStorageQuotaExceeded": {"message":"Your settings are too large for Chrome's sync storage (100 KB max). Remove some rules or proxy configurations and try again."},
-  "syncStorageIncomplete": {"message":"Your settings are still syncing to this device. Wait a moment and try again."}
+  "syncStorageIncomplete": {"message":"Your settings are still syncing to this device. Wait a moment and try again."},
+  "turnOff": {"message":"Turn off"},
+  "edit": {"message":"Edit"},
+  "description": {"message":"Description"},
+  "unknownProxy": {"message":"Unknown proxy"},
+  "deleteRuleTitle": {"message":"Delete Rule"},
+  "deleteRuleMessage": {"message":"Are you sure you want to delete the rule \"$1\"?","placeholders":{"1":{"content":"$1","example":"*.example.com"}}},
+  "dropError": {"message":"Failed to drop item"},
+  "editorInitFailed": {"message":"Failed to initialize code editor"},
+  "pacScriptRefreshFailed": {"message":"Failed to refresh PAC script"},
+  "modeDirect": {"message":"Direct"},
+  "modeAutoDetect": {"message":"Auto-detect"},
+  "modePacScript": {"message":"PAC Script"},
+  "modeManual": {"message":"Manual"},
+  "modeSystem": {"message":"System"}
 }

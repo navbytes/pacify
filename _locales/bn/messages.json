@@ -500,5 +500,19 @@
   "patternHelpRegex": {"message":"হোস্টনামের বিপরীতে পরীক্ষিত রেগুলার এক্সপ্রেশন, যেমন"},
   "patternHelpCidr": {"message":"একটি CIDR রেঞ্জের মধ্যে IP ঠিকানার সাথে মেলে, যেমন"},
   "syncStorageQuotaExceeded": {"message":"আপনার সেটিংস Chrome-এর সিঙ্ক স্টোরেজের জন্য খুব বড় (সর্বোচ্চ 100 KB)। কিছু নিয়ম বা প্রক্সি কনফিগারেশন সরিয়ে আবার চেষ্টা করুন।"},
-  "syncStorageIncomplete": {"message":"আপনার সেটিংস এখনও এই ডিভাইসে সিঙ্ক হচ্ছে। একটু অপেক্ষা করে আবার চেষ্টা করুন।"}
+  "syncStorageIncomplete": {"message":"আপনার সেটিংস এখনও এই ডিভাইসে সিঙ্ক হচ্ছে। একটু অপেক্ষা করে আবার চেষ্টা করুন।"},
+  "turnOff": {"message":"বন্ধ করুন"},
+  "edit": {"message":"সম্পাদনা"},
+  "description": {"message":"বিবরণ"},
+  "unknownProxy": {"message":"অজানা প্রক্সি"},
+  "deleteRuleTitle": {"message":"নিয়ম মুছুন"},
+  "deleteRuleMessage": {"message":"আপনি কি নিশ্চিত যে আপনি \"$1\" নিয়মটি মুছে ফেলতে চান?","placeholders":{"1":{"content":"$1","example":"*.example.com"}}},
+  "dropError": {"message":"আইটেম ড্রপ করতে ব্যর্থ হয়েছে"},
+  "editorInitFailed": {"message":"কোড এডিটর চালু করতে ব্যর্থ হয়েছে"},
+  "pacScriptRefreshFailed": {"message":"PAC স্ক্রিপ্ট রিফ্রেশ করতে ব্যর্থ হয়েছে"},
+  "modeDirect": {"message":"সরাসরি"},
+  "modeAutoDetect": {"message":"স্বয়ংক্রিয় শনাক্তকরণ"},
+  "modePacScript": {"message":"PAC স্ক্রিপ্ট"},
+  "modeManual": {"message":"ম্যানুয়াল"},
+  "modeSystem": {"message":"সিস্টেম"}
 }

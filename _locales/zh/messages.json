@@ -500,5 +500,19 @@
   "patternHelpRegex": {"message":"针对主机名测试的正则表达式，例如："},
   "patternHelpCidr": {"message":"匹配CIDR范围内的IP地址，例如："},
   "syncStorageQuotaExceeded": {"message":"您的设置超出了 Chrome 同步存储的上限（最大 100 KB）。请删除一些规则或代理配置后重试。"},
-  "syncStorageIncomplete": {"message":"您的设置仍在同步到此设备。请稍候再试。"}
+  "syncStorageIncomplete": {"message":"您的设置仍在同步到此设备。请稍候再试。"},
+  "turnOff": {"message":"关闭"},
+  "edit": {"message":"编辑"},
+  "description": {"message":"描述"},
+  "unknownProxy": {"message":"未知代理"},
+  "deleteRuleTitle": {"message":"删除规则"},
+  "deleteRuleMessage": {"message":"确定要删除规则“$1”吗？","placeholders":{"1":{"content":"$1","example":"*.example.com"}}},
+  "dropError": {"message":"拖放项目失败"},
+  "editorInitFailed": {"message":"初始化代码编辑器失败"},
+  "pacScriptRefreshFailed": {"message":"刷新 PAC 脚本失败"},
+  "modeDirect": {"message":"直连"},
+  "modeAutoDetect": {"message":"自动检测"},
+  "modePacScript": {"message":"PAC 脚本"},
+  "modeManual": {"message":"手动"},
+  "modeSystem": {"message":"系统"}
 }

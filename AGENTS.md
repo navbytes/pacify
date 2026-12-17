@@ -49,5 +49,5 @@ See [ARCHITECTURE.md](ARCHITECTURE.md) for the full design. Key invariants to pr
 ## Releases & CI
 
 - Follow [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `perf:`, `refactor:`, `chore:`, `docs:`).
-- Releases are managed via `release-please` (which updates `package.json`, `manifest.json`, and `CHANGELOG.md`) → `release.yml` builds and tags GitHub Releases → `publish-cws.yml` is manual-only (`workflow_dispatch`) behind the `chrome-web-store` GitHub environment using direct RS256 JWT minting against CWS API v2.
+- Releases are managed via `release-please` (which updates `package.json`, `manifest.json`, and `CHANGELOG.md`) → `release.yml` builds, tags GitHub Releases, and automatically dispatches `publish-cws.yml` (`publish=true`) on newly created releases (also runnable manually via `workflow_dispatch`) behind the `chrome-web-store` GitHub environment using direct RS256 JWT minting against CWS API v2.
 - Always run `bun run test`, `bun run check`, `bun run check:ci`, and `bun run build` before committing.
