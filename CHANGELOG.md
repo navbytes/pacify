@@ -5,6 +5,19 @@ All notable changes to the Pacify Chrome Extension will be documented in this fi
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.34.0](https://github.com/navbytes/pacify/compare/v1.33.3...v1.34.0) (2026-12-17)
+
+
+### Features
+
+* **store:** add reproducible store asset builders and auto-submit cws releases ([#110](https://github.com/navbytes/pacify/issues/110)) ([0b53545](https://github.com/navbytes/pacify/commit/0b5354594b7f22b0444c761197af3bc2664d30e4))
+
+
+### Bug Fixes
+
+* harden mv3 worker, popup latency, incognito, and cws v2 publish ([#108](https://github.com/navbytes/pacify/issues/108)) ([b321e12](https://github.com/navbytes/pacify/commit/b321e12c483380184cd61ca1a9f3a517af8e872c))
+* **proxy:** reject proxy configs Chrome cannot apply ([#90](https://github.com/navbytes/pacify/issues/90)) ([b30a5b8](https://github.com/navbytes/pacify/commit/b30a5b889a76af79452951086ea4036fd87cbe8d))
+
 ## [1.33.3](https://github.com/navbytes/pacify/compare/v1.33.2...v1.33.3) (2026-08-18)
 
 
